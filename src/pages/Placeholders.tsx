@@ -20,12 +20,3 @@ export function Knowledge() {
     </EmptyState>
   );
 }
-
-export function Progress() {
-  return (
-    <EmptyState eyebrow="Progress" title="Evidence, not clicks." milestone="M3">
-      Stages are ticked only with the evidence each stage needs: a test result, a measured value, a
-      screenshot or an explanation. Notes and backups also live here.
-    </EmptyState>
-  );
-}
