@@ -39,7 +39,11 @@ src/
   lessons/    lesson format, registry, answer parsing
   content/    lesson scripts and extracted specs as JSON (also read by the narration recorder)
   specs/      spec loader; test proves every sentence matches the original
-  scenes/     scientific visualizations (drawn only from science/ results)
+  scenes/     lesson scenes (drawn only from science/ results), one registry
+  lab/        experiment lab: nine simulations
+  review/     spaced review scheduling (ts-fsrs)
+  knowledge/  concept map helpers
+  progress/   evidence rules, ticking stages, backups
   science/    pure, tested numerical code, separate from the UI
 docs/
   specs/          original specifications, never edited
@@ -55,11 +59,11 @@ scripts/
 - [x] M0 Shell: navigation, design system, local data, offline install, voice check
 - [x] M1 One complete audio-visual lesson
 - [x] M2 Project Library with verbatim specs
-- [ ] M3 Dashboard, progress with evidence, notes, backups (in review)
-- [ ] M4 Experiment Lab (in review)
-- [ ] M5 Exercises and spaced review
-- [ ] M6 Knowledge Library
-- [ ] M7+ Lesson content per project
+- [x] M3 Dashboard, progress with evidence, notes, backups
+- [x] M4 Experiment Lab
+- [x] M5 Exercises and spaced review (FSRS)
+- [x] M6 Knowledge Library (40 linked concepts)
+- [x] M7 Lessons for every project (10 lessons; more can be added as JSON)
 
 ## Progress history
 

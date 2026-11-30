@@ -8,6 +8,7 @@ import { parseAngle } from "../lessons/answers";
 import { player, usePlayer } from "../audio/player";
 import { SCENES } from "../scenes/registry";
 import { db } from "../data/db";
+import { addLessonCards } from "../review/review";
 
 interface TaskLog {
   attempts: number;
@@ -163,7 +164,12 @@ export function Activity({ lesson }: { lesson: Lesson }) {
 }
 
 /** Store a finished session in the local database. */
-function saveRun(lesson: Lesson, logs: Record<string, TaskLog>, narrator: string) {
+async function saveRun(lesson: Lesson, logs: Record<string, TaskLog>, narrator: string) {
+  // Each question becomes a review card, scheduled by how it went today.
+  await addLessonCards(
+    lesson.id,
+    lesson.tasks.map((t) => ({ id: t.id, ...logs[t.id] })),
+  );
   return db.lessonRuns.add({
     lessonId: lesson.id,
     finishedAt: Date.now(),

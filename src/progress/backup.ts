@@ -5,7 +5,15 @@
 import { db } from "../data/db";
 
 export const BACKUP_APP = "computational-science-academy";
-const TABLES = ["projectState", "stageState", "lessonRuns", "evidence", "notes", "meta"] as const;
+const TABLES = [
+  "projectState",
+  "stageState",
+  "lessonRuns",
+  "evidence",
+  "notes",
+  "reviewCards",
+  "meta",
+] as const;
 type TableName = (typeof TABLES)[number];
 
 export interface Backup {
@@ -27,6 +35,7 @@ export function backupProblem(data: unknown): string | null {
   if (!b || b.app !== BACKUP_APP) return "This file is not an academy backup.";
   if (typeof b.schema !== "number" || b.schema > db.verno)
     return "This backup comes from a newer version of the academy. Update first.";
+  // Older backups may lack newer tables (e.g. reviewCards); those restore as empty.
   if (!b.tables || !TABLES.every((t) => Array.isArray(b.tables![t] ?? [])))
     return "The backup is incomplete.";
   return null;

@@ -1,6 +1,7 @@
 """Record every spoken line of a lesson as audio clips, for offline playback.
 
 Reads  src/content/lessons/<lesson>.json          (target: <lesson id>)
+       src/content/lab.json, knowledge.json      (targets: lab, knowledge)
        src/content/specs/<project>.json          (target: spec:<project id>)
 Writes public/narration/<lesson or spec-project>/<key>.ogg and manifest.json
 
@@ -39,6 +40,7 @@ def spoken_lines(lesson: dict) -> list[tuple[str, str]]:
     """All (key, text) pairs the app may speak for this lesson. Keys match the app."""
     lines = [(b["id"], b.get("speech", b["text"])) for b in lesson["beats"]]
     for t in lesson["tasks"]:
+        lines.append((f"{t['id']}.prompt", t["prompt"]))
         lines += [(f"{t['id']}.hint.{i}", h) for i, h in enumerate(t["hints"])]
         lines.append((f"{t['id']}.explain", t["explain"]))
         if t["kind"] == "choice":
@@ -103,7 +105,11 @@ def main() -> int:
     ap.add_argument("--voice", default="af_heart")
     args = ap.parse_args()
 
-    if args.target == "lab":
+    if args.target == "knowledge":
+        kn = json.loads((ROOT / "src" / "content" / "knowledge.json").read_text(encoding="utf-8"))
+        lines = [(c["id"], c.get("speech", c["summary"])) for c in kn["concepts"]]
+        folder = "knowledge"
+    elif args.target == "lab":
         lab = json.loads((ROOT / "src" / "content" / "lab.json").read_text(encoding="utf-8"))
         lines = [(e["id"], e["intro"]) for e in lab["experiments"]]
         folder = "lab"

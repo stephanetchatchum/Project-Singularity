@@ -56,6 +56,7 @@ jobs:
           for f in src/content/lessons/*.json; do n=$(basename "$f" .json); record "$n" "$n"; done
           for f in src/content/specs/*.json; do n=$(basename "$f" .json); record "spec:$n" "spec-$n"; done
           record lab lab
+          record knowledge knowledge
 
       - uses: actions/setup-node@v4
         with:

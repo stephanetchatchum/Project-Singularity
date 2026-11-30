@@ -60,6 +60,18 @@ export interface Note {
   updatedAt: number;
 }
 
+/** A question scheduled for spaced review (FSRS). Dates are ISO text inside `card`. */
+export interface ReviewCard {
+  id: string; // `${lessonId}:${taskId}`
+  lessonId: string;
+  taskId: string;
+  card: Record<string, unknown> & { due: string; last_review?: string; lapses: number };
+  dueAt: number;
+  lastOutcome: "again" | "hard" | "good" | "easy";
+  lapses: number;
+  reviews: number;
+}
+
 /** One finished lesson session, with how each task went. */
 export interface LessonRun {
   id?: number;
@@ -76,6 +88,7 @@ export class AcademyDB extends Dexie {
   stageState!: EntityTable<StageState, "key">;
   evidence!: EntityTable<EvidenceRecord, "key">;
   notes!: EntityTable<Note, "id">;
+  reviewCards!: EntityTable<ReviewCard, "id">;
 
   constructor(name = "computational-science-academy") {
     super(name);
@@ -106,6 +119,7 @@ export class AcademyDB extends Dexie {
       evidence: "key, projectId, updatedAt",
       notes: "++id, projectId, updatedAt",
     });
+    this.version(6).stores({ reviewCards: "id, lessonId, dueAt" });
     // Runs once, the first time the database is created on this device.
     this.on("populate", (tx) => {
       const now = Date.now();
@@ -151,6 +165,7 @@ export async function resetAll(target: AcademyDB): Promise<void> {
       target.meta,
       target.evidence,
       target.notes,
+      target.reviewCards,
     ],
     async () => {
       await Promise.all([
@@ -159,6 +174,7 @@ export async function resetAll(target: AcademyDB): Promise<void> {
         target.lessonRuns.clear(),
         target.evidence.clear(),
         target.notes.clear(),
+        target.reviewCards.clear(),
       ]);
       await target.projectState.bulkAdd(initialProjectStates(now));
       await target.meta.put({ key: "resetAt", value: now });
