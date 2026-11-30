@@ -1,0 +1,153 @@
+{
+  "id": "p6-divergence",
+  "projectId": "p6-fluid-cpp",
+  "title": "Why fluids need projection",
+  "prepares": "P6 · Stages 1–2, 5",
+  "minutes": 4,
+  "scene": "divergence",
+  "sceneDefaults": {
+    "blend": 0
+  },
+  "demoKind": "illustrative",
+  "demoNote": "A real pressure projection on a 14 × 14 grid; on this simple grid a little divergence remains. Your P6 solver must reach the spec's 1e-4.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "Velocity",
+      "text": "A fluid on a computer is a grid of cells. Each cell holds a velocity: which way the fluid moves.",
+      "scene": {
+        "show": ["arrows"]
+      }
+    },
+    {
+      "id": "b2",
+      "section": "Velocity",
+      "text": "Here, fluid pours out of the middle and swirls at the same time.",
+      "scene": {
+        "show": ["arrows"],
+        "focus": "arrows"
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Divergence",
+      "text": "Divergence measures how much fluid leaves a cell. Red cells are spreading out.",
+      "scene": {
+        "show": ["arrows", "div"],
+        "focus": "div"
+      },
+      "equation": {
+        "tex": "\\nabla \\cdot \\vec u = \\htmlClass{term-du}{\\frac{\\partial u}{\\partial x}} + \\htmlClass{term-dv}{\\frac{\\partial v}{\\partial y}}",
+        "highlight": ["term-du", "term-dv"]
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Incompressible",
+      "text": "But water and air cannot be squeezed or stretched like that. A real flow has zero divergence.",
+      "scene": {
+        "show": ["arrows", "div"]
+      },
+      "equation": {
+        "tex": "\\htmlClass{term-div}{\\nabla \\cdot \\vec u} = 0",
+        "highlight": ["term-div"]
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Projection",
+      "text": "Projection fixes it: solve for a pressure p, then subtract its gradient from the velocity.",
+      "scene": {
+        "show": ["arrows", "div"],
+        "focus": "div",
+        "anim": {
+          "name": "blend",
+          "from": 0,
+          "to": 1
+        }
+      },
+      "equation": {
+        "tex": "\\vec u = \\vec u^{*} - dt\\,\\htmlClass{term-grad}{\\nabla p}",
+        "highlight": ["term-grad"]
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Projection",
+      "text": "The outward push is gone. Only the swirl is left, and the red cells fade.",
+      "scene": {
+        "show": ["arrows", "div"],
+        "set": {
+          "blend": 1
+        }
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Why it matters",
+      "text": "This step is the heart of your simulator, and the most expensive. Stage 5 checks the divergence drops below 1e-4.",
+      "speech": "This step is the heart of your simulator, and the most expensive. Stage 5 checks the divergence drops below one ten-thousandth.",
+      "scene": {
+        "show": ["arrows", "div"],
+        "set": {
+          "blend": 1
+        }
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Slide from before to after projection. Watch the colours.",
+    "param": "blend",
+    "label": "Before → after projection",
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "start": 0,
+    "show": ["arrows", "div"]
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "A cell has positive divergence. What is the fluid doing there?",
+      "options": [
+        {
+          "id": "out",
+          "text": "Spreading out of the cell"
+        },
+        {
+          "id": "in",
+          "text": "Squeezing into the cell"
+        },
+        {
+          "id": "still",
+          "text": "Standing still"
+        }
+      ],
+      "correct": "out",
+      "hints": [
+        "Look at the red cells before projection.",
+        "Positive divergence means more fluid leaves than arrives."
+      ],
+      "why": {
+        "in": "Not quite. Squeezing in is negative divergence: the blue cells.",
+        "still": "Not quite. Fluid can move and still have zero divergence, like the swirl. Positive means spreading out."
+      },
+      "explain": "Right. Positive divergence means fluid spreading out, which incompressible flow does not allow."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "Hand-check 5: memory of a 64³ grid, 4 fields of 4 bytes, in MB?",
+      "unit": "MB",
+      "check": "fluid-memory-64",
+      "parse": "number",
+      "tolerance": 0.2,
+      "hints": ["Multiply 64 cubed by 4 bytes by 4 fields.", "64 cubed is 262,144."],
+      "tooLow": "Too small. Did you include all 4 fields?",
+      "tooHigh": "Too big. Here 1 MB is a million bytes.",
+      "explain": "Right: about 4.2 MB, the 'about 4 MB' of hand-check 5. At 256 cubed it grows 64 times."
+    }
+  ],
+  "recap": "Divergence is how much fluid leaves a cell, and real water has none. Projection solves for a pressure and subtracts its gradient, removing the spreading and keeping the swirl."
+}

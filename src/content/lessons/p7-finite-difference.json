@@ -1,0 +1,163 @@
+{
+  "id": "p7-finite-difference",
+  "projectId": "p7-julia-pde",
+  "title": "Derivatives on a grid",
+  "prepares": "P7 · Stages 2–4",
+  "minutes": 5,
+  "scene": "stencil",
+  "sceneDefaults": {
+    "ratio": 0.5,
+    "t": 0
+  },
+  "demoKind": "validated",
+  "demoNote": "The rod uses the exact answer sin(πx)e^(−απ²t); the stability picture runs the explicit heat step from your spec; tested: peak 0.373 at t = 1, dt limit 0.002.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "The grid",
+      "text": "A computer cannot hold a smooth curve. It keeps values only at grid points, a distance dx apart.",
+      "scene": {
+        "show": ["x2"]
+      }
+    },
+    {
+      "id": "b2",
+      "section": "The grid",
+      "text": "Here are the values of x squared at x = 0, 1, 2, 3 and 4. The spacing dx is 1.",
+      "scene": {
+        "show": ["x2"]
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Second difference",
+      "text": "For the second derivative at a point, use the point and its two neighbours.",
+      "scene": {
+        "show": ["x2", "stencil"],
+        "focus": "stencil"
+      },
+      "equation": {
+        "tex": "\\frac{\\partial^2 u}{\\partial x^2} \\approx \\frac{\\htmlClass{term-right}{u_{i+1}} - 2\\htmlClass{term-mid}{u_i} + \\htmlClass{term-left}{u_{i-1}}}{\\htmlClass{term-dx}{dx^2}}",
+        "highlight": ["term-right", "term-mid", "term-left"]
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Second difference",
+      "text": "At the middle: 9 minus 2 times 4 plus 1, divided by 1, gives 2. The exact answer for x squared is 2 as well.",
+      "scene": {
+        "show": ["x2", "stencil"],
+        "focus": "result"
+      },
+      "equation": {
+        "tex": "\\frac{\\partial^2 u}{\\partial x^2} \\approx \\frac{\\htmlClass{term-right}{u_{i+1}} - 2\\htmlClass{term-mid}{u_i} + \\htmlClass{term-left}{u_{i-1}}}{\\htmlClass{term-dx}{dx^2}}",
+        "highlight": ["term-dx"]
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Heat",
+      "text": "The heat equation uses that difference to move heat from hot points to their colder neighbours.",
+      "scene": {
+        "show": ["rod"],
+        "anim": {
+          "name": "t",
+          "from": 0,
+          "to": 3
+        }
+      },
+      "equation": {
+        "tex": "\\frac{\\partial u}{\\partial t} = \\htmlClass{term-alpha}{\\alpha} \\frac{\\partial^2 u}{\\partial x^2}",
+        "highlight": ["term-alpha"]
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Heat",
+      "text": "Starting from the sine of pi x with alpha 0.1, the peak at t = 1 falls to 0.373.",
+      "scene": {
+        "show": ["rod"],
+        "set": {
+          "t": 1
+        }
+      },
+      "equation": {
+        "tex": "u = \\sin(\\pi x)\\, e^{\\htmlClass{term-exp}{-\\alpha \\pi^2 t}}",
+        "highlight": ["term-exp"]
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Stability",
+      "text": "Each time step must be small: at most dx squared over 2 alpha. Go above it, and the solver explodes.",
+      "scene": {
+        "show": ["steps"],
+        "anim": {
+          "name": "ratio",
+          "from": 0.5,
+          "to": 1.2
+        }
+      },
+      "equation": {
+        "tex": "dt \\le \\frac{\\htmlClass{term-dx2}{dx^2}}{2\\alpha}",
+        "highlight": ["term-dx2"]
+      }
+    },
+    {
+      "id": "b8",
+      "section": "Why it matters",
+      "text": "Matching 0.373 is your Stage 3. Breaking the limit on purpose is your Stage 4.",
+      "scene": {
+        "show": ["steps"],
+        "set": {
+          "ratio": 1.2
+        }
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag dt past the limit. Watch the hot spot after 60 steps.",
+    "param": "ratio",
+    "label": "dt ÷ (dx²/2α)",
+    "min": 0.2,
+    "max": 1.3,
+    "step": 0.01,
+    "start": 0.5,
+    "show": ["steps"]
+  },
+  "tasks": [
+    {
+      "kind": "number",
+      "id": "t1",
+      "prompt": "Hand-check 1: second difference of [0, 1, 4, 9, 16] at the middle, dx = 1?",
+      "unit": "",
+      "check": "second-diff-x2",
+      "parse": "number",
+      "tolerance": 0.001,
+      "hints": [
+        "Right neighbour, minus two times the middle, plus left neighbour.",
+        "9 minus 8 plus 1."
+      ],
+      "tooLow": "Too small. Check the signs: plus the right neighbour, plus the left one.",
+      "tooHigh": "Too big. The middle counts twice, with a minus sign.",
+      "explain": "Right: 2, the same as the exact second derivative of x squared."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "Hand-check 2: largest stable dt for α = 0.1 and dx = 0.02?",
+      "unit": "",
+      "check": "heat-dt-max",
+      "parse": "number",
+      "tolerance": 1e-5,
+      "hints": [
+        "dt is at most dx squared over 2 alpha.",
+        "0.02 squared is 0.0004, and 2 alpha is 0.2."
+      ],
+      "tooLow": "Too small: that is stable, but not the largest. Divide 0.0004 by 0.2.",
+      "tooHigh": "Too big: the solver would explode. Divide 0.0004 by 0.2.",
+      "explain": "Right: 0.002. That is hand-check 2."
+    }
+  ],
+  "recap": "Derivatives become differences between neighbours. The heat step moves heat towards the neighbours' average, and dt must stay below dx squared over 2 alpha."
+}

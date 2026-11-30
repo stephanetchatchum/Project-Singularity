@@ -1,0 +1,173 @@
+{
+  "id": "p2-bend-shadow",
+  "projectId": "p2-black-hole",
+  "title": "Switch the bend on",
+  "prepares": "P2 · Stages 2–4",
+  "minutes": 4,
+  "scene": "bending",
+  "sceneDefaults": {
+    "bend": 1,
+    "b": 5.3,
+    "lo": 3,
+    "hi": 9
+  },
+  "demoKind": "validated",
+  "demoNote": "Every ray is d²u/dφ² = −u + 3u² solved with RK4, as in your spec; tested: b = 100 bends 0.041, b = 5.0 falls in, b = 5.3 bends more than 3 radians, the edge is 5.196.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "The bend",
+      "text": "In flat space, every ray goes straight past the centre.",
+      "scene": {
+        "show": ["fan", "horizon"],
+        "set": {
+          "bend": 0
+        }
+      }
+    },
+    {
+      "id": "b2",
+      "section": "The bend",
+      "text": "Now switch on the 3u² term. Rays that pass close bend towards the black hole.",
+      "speech": "Now switch on the three u squared term. Rays that pass close bend towards the black hole.",
+      "scene": {
+        "show": ["fan", "horizon"],
+        "set": {
+          "bend": 1
+        }
+      },
+      "equation": {
+        "tex": "\\frac{d^2u}{d\\varphi^2} = -u \\htmlClass{term-bend}{+\\,3u^2}",
+        "highlight": ["term-bend"]
+      }
+    },
+    {
+      "id": "b3",
+      "section": "The bend",
+      "text": "Far away, u is tiny, so 3u² is tinier still. Distant rays barely bend: about 4 over b.",
+      "speech": "Far away, u is tiny, so three u squared is tinier still. Distant rays barely bend: about four over b.",
+      "scene": {
+        "show": ["fan", "ray", "horizon"],
+        "focus": "ray",
+        "set": {
+          "b": 12
+        }
+      },
+      "equation": {
+        "tex": "\\frac{d^2u}{d\\varphi^2} = -u \\htmlClass{term-bend}{+\\,3u^2}",
+        "highlight": ["term-bend"]
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Close in",
+      "text": "Close in, the bend grows fast. Some rays loop around the black hole before they escape.",
+      "scene": {
+        "show": ["fan", "ray", "horizon"],
+        "focus": "ray",
+        "set": {
+          "lo": 5.1,
+          "hi": 5.5
+        },
+        "anim": {
+          "name": "b",
+          "from": 7,
+          "to": 5.22
+        }
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Close in",
+      "text": "At r = 3, light can circle the black hole forever: the photon sphere.",
+      "scene": {
+        "show": ["fan", "sphere", "horizon"],
+        "focus": "sphere",
+        "set": {
+          "lo": 5.1,
+          "hi": 5.5
+        }
+      }
+    },
+    {
+      "id": "b6",
+      "section": "The shadow",
+      "text": "Rays with b below 3√3, about 5.196, never escape. That edge makes the shadow.",
+      "scene": {
+        "show": ["fan", "shadow", "horizon", "sphere"],
+        "focus": "shadow"
+      },
+      "equation": {
+        "tex": "b_{crit} = \\htmlClass{term-b}{3\\sqrt{3}} \\approx 5.196",
+        "highlight": ["term-b"]
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Why it matters",
+      "text": "Finding that edge yourself, by halving the gap between 5 and 5.4, is your Stage 4.",
+      "scene": {
+        "show": ["fan", "shadow", "horizon", "sphere"]
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag b. Find where the orange ray stops escaping.",
+    "param": "b",
+    "label": "Impact parameter b",
+    "min": 4.5,
+    "max": 8,
+    "step": 0.01,
+    "start": 5.3,
+    "show": ["fan", "ray", "sphere", "shadow", "horizon"],
+    "set": {
+      "lo": 4.5,
+      "hi": 8
+    }
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "A ray has b = 5.0. What happens to it?",
+      "options": [
+        {
+          "id": "escape",
+          "text": "It escapes with a small bend"
+        },
+        {
+          "id": "loop",
+          "text": "It loops around, then escapes"
+        },
+        {
+          "id": "fall",
+          "text": "It falls in"
+        }
+      ],
+      "correct": "fall",
+      "hints": ["Compare 5.0 with the shadow edge.", "5.0 is below 5.196."],
+      "why": {
+        "escape": "Not quite. 5.0 is inside the shadow edge, so the bend wins: it never escapes.",
+        "loop": "Close: rays just above 5.196 loop around. But 5.0 is below the edge, so it falls in."
+      },
+      "explain": "Right. Below 5.196 the ray falls in. Your Stage 2 checks exactly this."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "Find the shadow edge b, to within 0.01.",
+      "unit": "",
+      "check": "shadow-edge",
+      "parse": "number",
+      "tolerance": 0.01,
+      "hints": [
+        "Drag b down slowly until the ray stops escaping.",
+        "It is 3 times the square root of 3."
+      ],
+      "tooLow": "That ray would fall in. The edge is a little higher.",
+      "tooHigh": "Rays there still escape. Go a little lower.",
+      "explain": "Right: about 5.196. That number is the size of the shadow."
+    }
+  ],
+  "recap": "The 3u² term bends light, strongly near the black hole. Light can orbit at r = 3, and rays with b below 3√3, about 5.196, fall in: that is the shadow."
+}
