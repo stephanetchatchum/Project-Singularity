@@ -1,5 +1,5 @@
 import type { ProjectState } from "../data/db";
-import { PROJECTS } from "../data/projects";
+import { PROJECTS_BY_LEVEL as PROJECTS } from "../data/projects";
 
 const COLOR = {
   completed: "var(--done)",
@@ -8,7 +8,7 @@ const COLOR = {
 } as const;
 
 /**
- * The eight projects as stations on one path, like an orbit transfer diagram.
+ * The eight projects as stations on one path, easiest first.
  * Colour = status. A path segment turns solid only when both ends are completed.
  */
 export function JourneyMap({ states }: { states: ProjectState[] }) {

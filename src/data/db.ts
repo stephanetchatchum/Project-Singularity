@@ -33,6 +33,33 @@ export interface StageState {
   updatedAt: number;
 }
 
+/** Evidence submitted for a stage. Screenshots are stored as data URLs. */
+export interface EvidenceRecord {
+  key: string; // `${projectId}:${stageId}`
+  projectId: string;
+  stageId: string;
+  attested: boolean[];
+  values: Record<string, string>;
+  testOutput: string;
+  screenshots: string[];
+  explanation: string;
+  prUrl: string;
+  passed: boolean;
+  problems: string[];
+  updatedAt: number;
+}
+
+/** A free note or reflection, optionally attached to a project stage or lesson. */
+export interface Note {
+  id?: number;
+  projectId?: string;
+  stageId?: string;
+  lessonId?: string;
+  text: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 /** One finished lesson session, with how each task went. */
 export interface LessonRun {
   id?: number;
@@ -47,6 +74,8 @@ export class AcademyDB extends Dexie {
   meta!: EntityTable<MetaEntry, "key">;
   lessonRuns!: EntityTable<LessonRun, "id">;
   stageState!: EntityTable<StageState, "key">;
+  evidence!: EntityTable<EvidenceRecord, "key">;
+  notes!: EntityTable<Note, "id">;
 
   constructor(name = "computational-science-academy") {
     super(name);
@@ -73,6 +102,10 @@ export class AcademyDB extends Dexie {
         await tx.table("projectState").bulkAdd(initialProjectStates(now));
         await tx.table("meta").put({ key: "resetAt", value: now });
       });
+    this.version(5).stores({
+      evidence: "key, projectId, updatedAt",
+      notes: "++id, projectId, updatedAt",
+    });
     // Runs once, the first time the database is created on this device.
     this.on("populate", (tx) => {
       const now = Date.now();
@@ -103,19 +136,29 @@ export function initialStageStates(_now: number): StageState[] {
 }
 
 /**
- * Erase all progress on this device: project and stage status, lesson history.
+ * Erase all progress on this device: project and stage status, evidence, notes
+ * and lesson history.
  * Keeps nothing except the record of when the reset happened.
  */
 export async function resetAll(target: AcademyDB): Promise<void> {
   const now = Date.now();
   await target.transaction(
     "rw",
-    [target.projectState, target.stageState, target.lessonRuns, target.meta],
+    [
+      target.projectState,
+      target.stageState,
+      target.lessonRuns,
+      target.meta,
+      target.evidence,
+      target.notes,
+    ],
     async () => {
       await Promise.all([
         target.projectState.clear(),
         target.stageState.clear(),
         target.lessonRuns.clear(),
+        target.evidence.clear(),
+        target.notes.clear(),
       ]);
       await target.projectState.bulkAdd(initialProjectStates(now));
       await target.meta.put({ key: "resetAt", value: now });

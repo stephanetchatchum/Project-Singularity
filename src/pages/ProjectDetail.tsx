@@ -1,6 +1,16 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, Check, ChevronRight, FileText, TriangleAlert, Volume2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  ClipboardCheck,
+  FileText,
+  Play,
+  TriangleAlert,
+  Volume2,
+} from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import { db, type StageState } from "../data/db";
 import { SPECS, type SpecStage } from "../specs/specs";
@@ -8,6 +18,8 @@ import { SPEC_ISSUES, type SpecIssue } from "../data/specIssues";
 import { StatusChip } from "../components/StatusChip";
 import { SpecItems } from "../components/SpecItems";
 import { player, usePlayer } from "../audio/player";
+import { EvidenceForm } from "../components/EvidenceForm";
+import { startStage } from "../progress/progress";
 
 /** One project: roadmap of its stages, plus the full spec, word for word. */
 export function ProjectDetail() {
@@ -44,13 +56,16 @@ export function ProjectDetail() {
 
       <header className="stack-sm">
         <span className="eyebrow">
-          Project {meta.number} · {meta.stageCount} {meta.stageUnit}s
+          Level {meta.level} of 8 · Project {meta.number} · {meta.stageCount} {meta.stageUnit}s
         </span>
         <div className="row-between wrap">
           <h1>{meta.title}</h1>
           {state && <StatusChip status={state.status} source={state.statusSource} />}
         </div>
         <p className="muted">{meta.goal}</p>
+        <p className="small level-why">
+          Why level {meta.level}: {meta.levelWhy}
+        </p>
         <div className="row">
           {spec.speech.overview && (
             <ListenButton
@@ -83,6 +98,7 @@ export function ProjectDetail() {
           {spec.stages.map((st) => (
             <StageRow
               key={st.id}
+              projectId={projectId}
               stage={st}
               unit={unit}
               state={byId.get(st.id)}
@@ -95,8 +111,8 @@ export function ProjectDetail() {
           ))}
         </ol>
         <p className="small muted">
-          Progress shown is what you reported. From M3, a {meta.stageUnit} is ticked only with the
-          evidence it needs.
+          A {meta.stageUnit} is ticked only when its evidence matches the spec. A PR link alone
+          never ticks it.
         </p>
       </section>
 
@@ -162,6 +178,7 @@ function IssueNote({ issue }: { issue: SpecIssue }) {
 }
 
 interface StageRowProps {
+  projectId: string;
   stage: SpecStage;
   unit: string;
   state?: StageState;
@@ -173,6 +190,7 @@ interface StageRowProps {
 }
 
 function StageRow({
+  projectId,
   stage,
   unit,
   state,
@@ -183,6 +201,7 @@ function StageRow({
   onListen,
 }: StageRowProps) {
   const status = state?.status ?? "todo";
+  const [showEvidence, setShowEvidence] = useState(false);
   const key = `stage.${stage.id}`;
   return (
     <li className={`stage-row ${status} ${current ? "current" : ""}`}>
@@ -195,7 +214,10 @@ function StageRow({
             <span className="eyebrow">
               {unit} {stage.id}
               {current && " · next"}
-              {state && ` · ${status === "done" ? "done" : "in progress"}, you reported`}
+              {state &&
+                ` · ${status === "done" ? "done" : "in progress"}${
+                  state.statusSource === "user-reported" ? ", you reported" : ""
+                }`}
             </span>
             <span>{stage.title}</span>
           </span>
@@ -217,15 +239,32 @@ function StageRow({
           {issues.map((i) => (
             <IssueNote key={i.id} issue={i} />
           ))}
-          {speech[key] && (
-            <div>
+          <div className="row">
+            {speech[key] && (
               <ListenButton
                 onClick={() => onListen(key, speech[key], `${unit} ${stage.id}`)}
                 text={speech[key]}
                 label={`Listen to ${unit} ${stage.id}`}
               />
-            </div>
-          )}
+            )}
+            {!state && (
+              <button
+                className="icon-text listen-btn"
+                onClick={() => void startStage(projectId, stage.id)}
+              >
+                <Play size={14} aria-hidden="true" /> Start this {unit.toLowerCase()}
+              </button>
+            )}
+            <button
+              className={`icon-text listen-btn ${showEvidence ? "on" : ""}`}
+              onClick={() => setShowEvidence((v) => !v)}
+              aria-expanded={showEvidence}
+            >
+              <ClipboardCheck size={14} aria-hidden="true" />{" "}
+              {status === "done" ? "View evidence" : "Add evidence"}
+            </button>
+          </div>
+          {showEvidence && <EvidenceForm projectId={projectId} stageId={stage.id} />}
           {stage.steps && stage.steps.length > 0 && (
             <ol className="steps">
               {stage.steps.map((step) => {

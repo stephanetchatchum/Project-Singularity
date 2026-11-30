@@ -27,11 +27,17 @@ export interface ProjectMeta {
   initialStatus: ProjectStatus;
   /** Free-text progress note as reported by Stephane (not verified). */
   initialNote?: string;
+  /** Position in the learning path, easiest first (Stephane asked for this on 2026-11-30). */
+  level: number;
+  /** One line: why the project sits at this level. */
+  levelWhy: string;
 }
 
 export const PROJECTS: readonly ProjectMeta[] = [
   {
     id: "p1-slingshot",
+    level: 1,
+    levelWhy: "Python and RK4 you already know; Newton's gravity.",
     shortName: "Slingshot",
     number: 1,
     title: "3D Gravitational Slingshot",
@@ -44,6 +50,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
   },
   {
     id: "p2-black-hole",
+    level: 4,
+    levelWhy: "One equation and your RK4, but a harder idea: bent light.",
     shortName: "Black hole",
     number: 2,
     title: "Black Hole Ray Tracer",
@@ -56,6 +64,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
   },
   {
     id: "p3-rocket-orbit",
+    level: 5,
+    levelWhy: "Many physics pieces at once. The P3 spec reuses your RK4 from P2.",
     shortName: "Orbit launch",
     number: 3,
     title: "Rocket Launch to Orbit",
@@ -68,6 +78,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
   },
   {
     id: "p4-ai-pilot",
+    level: 6,
+    levelWhy: "Control theory, then reinforcement learning.",
     shortName: "AI pilot",
     number: 4,
     title: "AI Pilot: Rocket Landing",
@@ -80,6 +92,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
   },
   {
     id: "p5-em-field",
+    level: 3,
+    levelWhy: "Simple physics (Coulomb's law), but a new language: JavaScript and Three.js.",
     shortName: "EM field",
     number: 5,
     title: "3D Electromagnetic Field Visualizer",
@@ -92,6 +106,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
   },
   {
     id: "p6-fluid-cpp",
+    level: 8,
+    levelWhy: "A new language (C++), Navier–Stokes, memory and parallel computing.",
     shortName: "Fluid C++",
     number: 6,
     title: "3D Fluid Simulator in C++",
@@ -104,6 +120,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
   },
   {
     id: "p7-julia-pde",
+    level: 7,
+    levelWhy: "A new language (Julia), partial differential equations, then neural networks.",
     shortName: "Heat & wave",
     number: 7,
     title: "Heat and Wave Solver + Neural Surrogate",
@@ -116,6 +134,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
   },
   {
     id: "p8-earth-obs",
+    level: 2,
+    levelWhy: "Light maths (one ratio, NDVI), but new tools: STAC, xarray, Docker.",
     shortName: "Earth obs.",
     number: 8,
     title: "Earth Observation Pipeline",
@@ -127,3 +147,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
     initialStatus: "planned",
   },
 ];
+
+/** Projects in learning order: easiest first. */
+export const PROJECTS_BY_LEVEL: readonly ProjectMeta[] = [...PROJECTS].sort(
+  (a, b) => a.level - b.level,
+);

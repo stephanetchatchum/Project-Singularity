@@ -1,0 +1,486 @@
+{
+  "_about": "Numbers a stage's 'Done when' asks for. Each check quotes the spec word for word; tests prove the quote and the target number are in the original spec. Tolerances are the spec's own; where the spec says 'about' or 'near' a number, the tolerance is half of the last digit written (marked precisionRule).",
+  "checks": {
+    "p1-slingshot:1": [
+      {
+        "id": "acc",
+        "label": "Acceleration of a probe at (5, 0, 0), sun only",
+        "unit": "",
+        "target": 0.04,
+        "tol": 0.0005,
+        "precisionRule": true,
+        "quote": "the acceleration matches 0.04"
+      },
+      {
+        "id": "drift",
+        "label": "Largest change in distance from the sun over one orbit",
+        "unit": "",
+        "max": 0.001,
+        "quote": "keeps its distance from the sun at 5 (within 0.001)"
+      }
+    ],
+    "p1-slingshot:3": [
+      {
+        "id": "pull",
+        "label": "Planet pull on a probe at rest 0.5 away",
+        "unit": "",
+        "target": 0.2,
+        "tol": 0.05,
+        "precisionRule": true,
+        "quote": "a planet pull of 0.05 ÷ 0.25 = 0.2"
+      }
+    ],
+    "p1-slingshot:4": [
+      {
+        "id": "speed",
+        "label": "Speed difference before and after the pass",
+        "unit": "%",
+        "max": 1,
+        "quote": "the probe's speed is the same before and after the pass, at equal distances from the planet (within 1%)"
+      },
+      {
+        "id": "turn1",
+        "label": "Turn angle for v = 0.4, r_p = 0.121",
+        "unit": "°",
+        "target": 92,
+        "tol": 2,
+        "quote": "about 92°",
+        "where": "handcheck"
+      },
+      {
+        "id": "turn2",
+        "label": "Turn angle for v = 0.6, r_p = 0.192",
+        "unit": "°",
+        "target": 50,
+        "tol": 2,
+        "quote": "about 50°",
+        "where": "handcheck"
+      },
+      {
+        "id": "turn3",
+        "label": "Turn angle for v = 0.6, r_p = 0.382",
+        "unit": "°",
+        "target": 31,
+        "tol": 2,
+        "quote": "about 31°",
+        "where": "handcheck"
+      }
+    ],
+    "p1-slingshot:5": [
+      {
+        "id": "vel",
+        "label": "Difference from the recipe velocity",
+        "unit": "%",
+        "max": 2,
+        "quote": "the probe's final velocity matches this recipe within 2%"
+      }
+    ],
+    "p1-slingshot:10": [
+      {
+        "id": "pos",
+        "label": "Change in final position when the step is halved",
+        "unit": "%",
+        "lt": 1,
+        "quote": "the final position changes by less than 1%"
+      }
+    ],
+
+    "p8-earth-obs:2": [
+      {
+        "id": "count",
+        "label": "Difference between your image count and the catalogue website",
+        "unit": "images",
+        "max": 2,
+        "quote": "the count matches the catalogue's website within 1 or 2 images"
+      }
+    ],
+    "p8-earth-obs:4": [
+      {
+        "id": "ndvi",
+        "label": "NDVI for NIR = 0.5, Red = 0.1",
+        "unit": "",
+        "target": 0.667,
+        "tol": 0.0005,
+        "precisionRule": true,
+        "quote": "a test with NIR = 0.5 and Red = 0.1 gives 0.667"
+      }
+    ],
+    "p8-earth-obs:10": [
+      {
+        "id": "ndvi",
+        "label": "NDVI test result (hand-check 1)",
+        "unit": "",
+        "target": 0.667,
+        "tol": 0.0005,
+        "precisionRule": true,
+        "quote": "NIR = 0.5 and Red = 0.1 give (0.5 - 0.1) / (0.5 + 0.1) = 0.667",
+        "where": "handcheck"
+      }
+    ],
+
+    "p2-black-hole:1": [
+      {
+        "id": "phi",
+        "label": "φ where u returns to 0 (b = 10, flat space)",
+        "unit": "rad",
+        "target": 3.14159265,
+        "tol": 0.001,
+        "quote": "u returns to 0 at φ = π (within 0.001)"
+      }
+    ],
+    "p2-black-hole:2": [
+      {
+        "id": "bend100",
+        "label": "Bend for b = 100",
+        "unit": "rad",
+        "target": 0.041,
+        "tol": 0.0005,
+        "precisionRule": true,
+        "quote": "b = 100 gives a bend of about 0.041"
+      },
+      {
+        "id": "bend53",
+        "label": "Bend for b = 5.3",
+        "unit": "rad",
+        "gt": 3,
+        "quote": "b = 5.3 escapes after bending by more than 3 radians"
+      }
+    ],
+    "p2-black-hole:4": [
+      {
+        "id": "bcrit",
+        "label": "Shadow edge b you found",
+        "unit": "",
+        "target": 5.196,
+        "tol": 0.01,
+        "quote": "I find 5.196 within 0.01"
+      }
+    ],
+    "p2-black-hole:5": [
+      {
+        "id": "escape",
+        "label": "Escape angle for α = 30°, bend off",
+        "unit": "°",
+        "target": 150,
+        "tol": 0.5,
+        "precisionRule": true,
+        "quote": "α = 30° gives an escape angle of 150°"
+      }
+    ],
+    "p2-black-hole:6": [
+      {
+        "id": "half",
+        "label": "Half-angle of the black disc",
+        "unit": "°",
+        "target": 5.8,
+        "tol": 0.05,
+        "precisionRule": true,
+        "quote": "whose half-angle is about 5.8°"
+      }
+    ],
+    "p2-black-hole:7": [
+      {
+        "id": "time",
+        "label": "Time to render 800 × 600",
+        "unit": "s",
+        "lt": 60,
+        "quote": "an 800 × 600 image takes seconds, not minutes"
+      }
+    ],
+    "p2-black-hole:8": [
+      {
+        "id": "cross",
+        "label": "Disk crossing distance, camera above, α = 10°",
+        "unit": "",
+        "target": 8.82,
+        "tol": 0.005,
+        "precisionRule": true,
+        "quote": "hits the disk plane at distance 50 × tan 10° = 8.82 from the centre",
+        "where": "handcheck"
+      }
+    ],
+    "p2-black-hole:11": [
+      {
+        "id": "loop",
+        "label": "Length of the video loop",
+        "unit": "s",
+        "target": 10,
+        "tol": 0.5,
+        "precisionRule": true,
+        "quote": "I have a 10 second loop"
+      }
+    ],
+
+    "p3-rocket-orbit:1": [
+      {
+        "id": "burnout",
+        "label": "Burnout speed vs delta_v − g × burn time",
+        "unit": "%",
+        "max": 1,
+        "quote": "the burnout speed matches the rocket equation minus gravity (delta_v - g × burn time) within 1%"
+      }
+    ],
+    "p3-rocket-orbit:2": [
+      {
+        "id": "period",
+        "label": "Time to return to the start",
+        "unit": "min",
+        "target": 88.35,
+        "tol": 0.08835,
+        "quote": "returns after 88.35 minutes (within 0.1%)"
+      }
+    ],
+    "p3-rocket-orbit:4": [
+      {
+        "id": "dv",
+        "label": "Burnout speed, no gravity (ve = 3,000, mass ratio 10)",
+        "unit": "m/s",
+        "target": 6908,
+        "tol": 0.5,
+        "precisionRule": true,
+        "quote": "ve = 3,000 and m0 / m1 = 10 give 6,908 m/s",
+        "where": "handcheck"
+      }
+    ],
+    "p3-rocket-orbit:5": [
+      {
+        "id": "drag",
+        "label": "Speed lost to drag",
+        "unit": "m/s",
+        "record": true,
+        "quote": "the loss from drag is printed in m/s"
+      }
+    ],
+    "p3-rocket-orbit:7": [
+      {
+        "id": "perigee",
+        "label": "Perigee height",
+        "unit": "km",
+        "gt": 100,
+        "quote": "reaches an orbit with a perigee above 100 km",
+        "where": "body"
+      }
+    ],
+    "p3-rocket-orbit:8": [
+      {
+        "id": "ecc",
+        "label": "Final eccentricity",
+        "unit": "",
+        "lt": 0.01,
+        "quote": "the final orbit has an eccentricity below 0.01"
+      },
+      {
+        "id": "height",
+        "label": "Final orbit height",
+        "unit": "km",
+        "target": 200,
+        "tol": 5,
+        "quote": "a height of 200 km (within 5 km)"
+      }
+    ],
+    "p3-rocket-orbit:10": [
+      {
+        "id": "sum",
+        "label": "Mismatch in the delta_v budget",
+        "unit": "%",
+        "max": 1,
+        "quote": "the numbers add up within 1%"
+      }
+    ],
+    "p3-rocket-orbit:12": [
+      {
+        "id": "video",
+        "label": "Video length",
+        "unit": "s",
+        "min": 20,
+        "max": 30,
+        "quote": "I have a 20 to 30 second video"
+      }
+    ],
+
+    "p4-ai-pilot:1": [
+      {
+        "id": "time",
+        "label": "Time to hit the ground",
+        "unit": "s",
+        "target": 14.3,
+        "tol": 0.05,
+        "precisionRule": true,
+        "quote": "it hits the ground at 14.3 s"
+      },
+      {
+        "id": "speed",
+        "label": "Impact speed",
+        "unit": "m/s",
+        "target": 140,
+        "tol": 0.5,
+        "precisionRule": true,
+        "quote": "with a speed of 140 m/s"
+      }
+    ],
+    "p4-ai-pilot:5": [
+      {
+        "id": "soft",
+        "label": "Soft landings out of 10 starts",
+        "unit": "of 10",
+        "min": 10,
+        "max": 10,
+        "quote": "it lands softly from 10 different starting heights and speeds"
+      }
+    ],
+    "p4-ai-pilot:6": [
+      {
+        "id": "soft",
+        "label": "Soft landings on the pad out of 20 random starts",
+        "unit": "of 20",
+        "min": 20,
+        "max": 20,
+        "quote": "from 20 random starts"
+      }
+    ],
+    "p4-ai-pilot:9": [
+      {
+        "id": "rate",
+        "label": "Soft landings in 100 test landings",
+        "unit": "%",
+        "gt": 80,
+        "quote": "lands softly in more than 80% of 100 test landings"
+      }
+    ],
+
+    "p7-julia-pde:2": [
+      {
+        "id": "ratio",
+        "label": "Error ratio when dx is halved",
+        "unit": "×",
+        "target": 4,
+        "tol": 0.5,
+        "precisionRule": true,
+        "quote": "the error shrinks by 4 times when I halve dx"
+      }
+    ],
+    "p7-julia-pde:3": [
+      {
+        "id": "peak",
+        "label": "Peak temperature at t = 1",
+        "unit": "",
+        "target": 0.373,
+        "tol": 0.001865,
+        "quote": "the peak at t = 1 matches 0.373 within 0.5%"
+      }
+    ],
+    "p7-julia-pde:6": [
+      {
+        "id": "period",
+        "label": "Difference from the start after one period",
+        "unit": "%",
+        "max": 1,
+        "quote": "after one period it returns to its start within 1%"
+      }
+    ],
+    "p7-julia-pde:8": [
+      {
+        "id": "rate",
+        "label": "Difference from the exact 2D decay rate",
+        "unit": "%",
+        "max": 1,
+        "quote": "matches the exact rate within 1%"
+      }
+    ],
+    "p7-julia-pde:11": [
+      {
+        "id": "runs",
+        "label": "Number of solver runs in the data set",
+        "unit": "runs",
+        "min": 5000,
+        "quote": "Run the 2D heat solver 5,000 times",
+        "where": "body"
+      }
+    ],
+
+    "p6-fluid-cpp:4": [
+      {
+        "id": "cells",
+        "label": "Distance the blob moved in 10 s at 1 cell/s",
+        "unit": "cells",
+        "target": 10,
+        "tol": 0.5,
+        "precisionRule": true,
+        "quote": "moves 10 cells in 10 seconds",
+        "where": "handcheck"
+      }
+    ],
+    "p6-fluid-cpp:5": [
+      {
+        "id": "div",
+        "label": "Largest divergence after projection",
+        "unit": "",
+        "lt": 0.0001,
+        "quote": "the divergence after projection is below 1e-4"
+      }
+    ],
+    "p6-fluid-cpp:6": [
+      {
+        "id": "energy",
+        "label": "Difference from e^(-4νt) energy decay",
+        "unit": "%",
+        "max": 2,
+        "quote": "matches e^(-4νt) within 2%"
+      },
+      {
+        "id": "speedup",
+        "label": "Speedup against Python",
+        "unit": "×",
+        "record": true,
+        "quote": "Print the speed against Python (the speedup)"
+      }
+    ],
+    "p6-fluid-cpp:7": [
+      {
+        "id": "umin",
+        "label": "Minimum horizontal velocity on the centreline",
+        "unit": "",
+        "target": -0.21,
+        "tol": 0.005,
+        "precisionRule": true,
+        "quote": "reaches a minimum near -0.21"
+      },
+      {
+        "id": "y",
+        "label": "Height of that minimum",
+        "unit": "",
+        "target": 0.45,
+        "tol": 0.005,
+        "precisionRule": true,
+        "quote": "at a height near 0.45"
+      }
+    ],
+    "p6-fluid-cpp:9": [
+      {
+        "id": "div",
+        "label": "Largest divergence after projection, 3D",
+        "unit": "",
+        "lt": 0.0001,
+        "quote": "the divergence after projection is below 1e-4 in 3D"
+      }
+    ],
+    "p6-fluid-cpp:14": [
+      {
+        "id": "video",
+        "label": "Video length",
+        "unit": "s",
+        "min": 15,
+        "max": 30,
+        "quote": "I have a 15 to 30 second video"
+      }
+    ]
+  },
+  "explain": {
+    "p4-ai-pilot:11": "One honest sentence: which pilot wins, and why?",
+    "p4-ai-pilot:12": "How does each pilot cope with the harder conditions?",
+    "p7-julia-pde:4": "In one sentence: why does the unstable run explode?",
+    "p7-julia-pde:13": "One honest sentence: where does the surrogate fail?",
+    "p7-julia-pde:14": "Did the error on unseen shapes improve? If not, explain why.",
+    "p6-fluid-cpp:12": "Why does the pressure solve take most of the time?"
+  }
+}

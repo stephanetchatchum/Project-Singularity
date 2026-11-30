@@ -1,8 +1,17 @@
 import type { Lesson } from "./types";
+import { PROJECTS } from "../data/projects";
 import lightFlatSpace from "../content/lessons/p2-light-flat-space.json";
 
 /** All lessons, in teaching order. */
 export const LESSONS: readonly Lesson[] = [lightFlatSpace as Lesson];
+
+/** Lessons by project difficulty (easiest first), keeping each project's own order. */
+export function lessonsInOrder(): Lesson[] {
+  const level = (l: Lesson) => PROJECTS.find((p) => p.id === l.projectId)?.level ?? 99;
+  return LESSONS.map((l, i) => ({ l, i }))
+    .sort((a, b) => level(a.l) - level(b.l) || a.i - b.i)
+    .map((x) => x.l);
+}
 
 export function findLesson(id: string): Lesson | undefined {
   return LESSONS.find((l) => l.id === id);
