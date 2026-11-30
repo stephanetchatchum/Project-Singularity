@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import type { SceneLayer } from "../lessons/types";
+/** Layers of the ray scene. */
+export type SceneLayer = "centre" | "ray" | "b" | "photon" | "r" | "phi" | "readouts" | "graph";
 import { flatU, toXY, traceRay } from "../science/photonOrbit";
 
 /**

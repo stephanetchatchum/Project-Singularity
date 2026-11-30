@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Lightbulb, Check, X, Volume2, Trophy } from "lucide-react";
 import type { ChoiceTask, Lesson, NumberTask, Task } from "../lessons/types";
-import { traceRay } from "../science/photonOrbit";
+import { CHECKS } from "../lessons/checks";
+import { parseNumber } from "../progress/evidence";
 import { parseAngle } from "../lessons/answers";
 import { player, usePlayer } from "../audio/player";
-import { RayScene, UGraph } from "../scenes/RayScene";
+import { SCENES } from "../scenes/registry";
 import { db } from "../data/db";
 
 interface TaskLog {
@@ -21,8 +22,13 @@ interface TaskLog {
  */
 export function Activity({ lesson }: { lesson: Lesson }) {
   const { explore } = lesson;
-  const [b, setB] = useState(explore.bStart);
-  const [triedValues, setTried] = useState<Set<number>>(new Set([explore.bStart]));
+  const [value, setValue] = useState(explore.start);
+  const [triedValues, setTried] = useState<Set<number>>(new Set([explore.start]));
+  const scene = SCENES[lesson.scene];
+  const vals = useMemo(
+    () => ({ ...lesson.sceneDefaults, ...explore.set, [explore.param]: value }),
+    [lesson.sceneDefaults, explore.set, explore.param, value],
+  );
   const [taskIndex, setTaskIndex] = useState(0);
   const [logs, setLogs] = useState<Record<string, TaskLog>>({});
   const [done, setDone] = useState(false);
@@ -38,7 +44,6 @@ export function Activity({ lesson }: { lesson: Lesson }) {
     void saveRun(lesson, logs, narratorLabel);
   }, [done, logs, lesson, narratorLabel]);
 
-  const trace = useMemo(() => traceRay(b, "flat"), [b]);
   const explored = triedValues.size >= 3;
   const task = lesson.tasks[taskIndex];
   const hintsUsed = Object.values(logs).reduce((n, l) => n + l.hints, 0);
@@ -64,29 +69,23 @@ export function Activity({ lesson }: { lesson: Lesson }) {
   return (
     <div className="activity">
       <section className="panel stage" aria-label="Interactive demonstration">
-        <RayScene b={b} show={["centre", "ray", "b", "phi", "readouts"]} phi={Math.PI / 2} />
-        <UGraph b={b} phi={null} uMax={1 / explore.bMin} />
+        <scene.View show={explore.show} vals={vals} />
         <div className="b-control">
-          <label htmlFor="b-slider" className="mono">
-            b
-          </label>
+          <label htmlFor="explore-slider">{explore.label}</label>
           <input
-            id="b-slider"
+            id="explore-slider"
             type="range"
-            min={explore.bMin}
-            max={explore.bMax}
-            step={0.5}
-            value={b}
+            min={explore.min}
+            max={explore.max}
+            step={explore.step}
+            value={value}
             onChange={(e) => {
               const v = Number(e.target.value);
-              setB(v);
+              setValue(v);
               setTried((t) => new Set(t).add(v));
             }}
           />
-          <span className="mono b-readout">
-            b = {b.toFixed(1)} · peak u = 1/b = {(1 / b).toFixed(3)} · RK4 exit φ ={" "}
-            {trace.phiEnd.toFixed(4)}
-          </span>
+          <span className="mono b-readout">{scene.readout ? scene.readout(vals) : value}</span>
         </div>
       </section>
 
@@ -121,7 +120,7 @@ export function Activity({ lesson }: { lesson: Lesson }) {
             ) : (
               <NumberView
                 task={task}
-                expected={trace.phiEnd}
+                expected={CHECKS[task.check](vals)}
                 log={log(task.id)}
                 update={update}
                 say={say}
@@ -265,9 +264,13 @@ function NumberView({
   const [error, setError] = useState("");
 
   const check = () => {
-    const value = parseAngle(raw);
+    const value = task.parse === "angle" ? parseAngle(raw) : parseNumber(raw);
     if (value === null) {
-      setError("Type a number like 1.57, or use pi, like pi/2.");
+      setError(
+        task.parse === "angle"
+          ? "Type a number like 1.57, or use pi, like pi/2."
+          : "Type a number, like 0.04 or 7788.",
+      );
       return;
     }
     setError("");
@@ -299,7 +302,7 @@ function NumberView({
             setRaw(e.target.value);
             setError("");
           }}
-          placeholder="3.14 or pi"
+          placeholder={task.parse === "angle" ? "3.14 or pi" : "your answer"}
           aria-label={`Answer in ${task.unit}`}
           disabled={log.solved}
         />
@@ -315,11 +318,16 @@ function NumberView({
       )}
       {result && (
         <p className={`feedback small ${result.ok ? "ok-text" : "warn-text"}`} role="status">
-          You: {result.value.toFixed(4)} rad · RK4 says {expected.toFixed(4)} rad ·{" "}
+          You: {fmt(result.value)} {task.unit} · computed: {fmt(expected)} {task.unit} ·{" "}
           {result.ok ? task.explain : result.value < expected ? task.tooLow : task.tooHigh}
         </p>
       )}
       <Hints task={task} log={log} update={update} say={say} />
     </>
   );
+}
+
+/** Show enough digits for small and large answers alike. */
+function fmt(n: number) {
+  return Math.abs(n) >= 100 ? n.toFixed(1) : Number(n.toPrecision(4)).toString();
 }

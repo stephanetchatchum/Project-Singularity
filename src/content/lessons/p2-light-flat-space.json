@@ -4,6 +4,10 @@
   "title": "Light in flat space",
   "prepares": "P2 · Stage 1",
   "minutes": 4,
+  "scene": "ray",
+  "sceneDefaults": {
+    "b": 10
+  },
   "demoKind": "validated",
   "demoNote": "The moving ray and the u curve come from your own equation, solved with RK4 in the browser, and checked against the exact answer u = sin(φ) ÷ b.",
   "beats": [
@@ -11,7 +15,9 @@
       "id": "b1",
       "section": "The idea",
       "text": "Before we bend any light, let's watch it travel straight, with no black hole at all.",
-      "scene": { "show": ["centre", "ray"] }
+      "scene": {
+        "show": ["centre", "ray"]
+      }
     },
     {
       "id": "b2",
@@ -19,7 +25,10 @@
       "text": "This ray passes a centre point. The closest it ever gets is a distance called b, the impact parameter.",
       "scene": {
         "show": ["centre", "ray", "b", "photon"],
-        "photon": { "from": 1.5708, "to": 1.5708 },
+        "photon": {
+          "from": 1.5708,
+          "to": 1.5708
+        },
         "focus": "b"
       }
     },
@@ -29,7 +38,10 @@
       "text": "As the light moves, we track r, its distance from the centre, and phi, the angle it has swept around.",
       "scene": {
         "show": ["centre", "ray", "b", "photon", "r", "phi"],
-        "photon": { "from": 0.3, "to": 1.2 },
+        "photon": {
+          "from": 0.3,
+          "to": 1.2
+        },
         "focus": "phi"
       }
     },
@@ -40,7 +52,10 @@
       "speech": "Instead of r, we use u, which is one divided by r. Far away, r is huge, so u is almost zero.",
       "scene": {
         "show": ["centre", "ray", "photon", "r", "phi", "readouts"],
-        "photon": { "from": 0.3, "to": 0.3 },
+        "photon": {
+          "from": 0.3,
+          "to": 0.3
+        },
         "focus": "r"
       },
       "equation": {
@@ -54,7 +69,10 @@
       "text": "In flat space, u follows one simple rule: u equals the sine of phi, divided by b.",
       "scene": {
         "show": ["centre", "ray", "b", "photon", "r", "phi", "readouts", "graph"],
-        "photon": { "from": 0.3, "to": 0.3 },
+        "photon": {
+          "from": 0.3,
+          "to": 0.3
+        },
         "focus": "b"
       },
       "equation": {
@@ -68,7 +86,10 @@
       "text": "Watch the graph. u starts at zero, rises to its peak at the closest point, and falls back to zero when phi reaches pi.",
       "scene": {
         "show": ["centre", "ray", "b", "photon", "r", "phi", "readouts", "graph"],
-        "photon": { "from": 0.05, "to": 3.1416 },
+        "photon": {
+          "from": 0.05,
+          "to": 3.1416
+        },
         "focus": "graph"
       },
       "equation": {
@@ -82,7 +103,10 @@
       "text": "That return to zero at phi equals pi is exactly your Stage 1 check. In Stage 2, one extra term will bend this line.",
       "scene": {
         "show": ["centre", "ray", "b", "photon", "phi", "readouts", "graph"],
-        "photon": { "from": 3.1416, "to": 3.1416 },
+        "photon": {
+          "from": 3.1416,
+          "to": 3.1416
+        },
         "focus": "phi"
       },
       "equation": {
@@ -93,9 +117,16 @@
   ],
   "explore": {
     "prompt": "Drag b. Watch the ray and the peak of the u curve.",
-    "bMin": 3,
-    "bMax": 20,
-    "bStart": 10
+    "param": "b",
+    "label": "Impact parameter b",
+    "min": 3,
+    "max": 20,
+    "step": 0.5,
+    "start": 10,
+    "show": ["centre", "ray", "b", "phi", "readouts", "graph"],
+    "set": {
+      "phi": 1.5708
+    }
   },
   "tasks": [
     {
@@ -103,9 +134,18 @@
       "id": "t1",
       "prompt": "If b doubles, what happens to the peak of u?",
       "options": [
-        { "id": "double", "text": "It doubles" },
-        { "id": "half", "text": "It halves" },
-        { "id": "same", "text": "It stays the same" }
+        {
+          "id": "double",
+          "text": "It doubles"
+        },
+        {
+          "id": "half",
+          "text": "It halves"
+        },
+        {
+          "id": "same",
+          "text": "It stays the same"
+        }
       ],
       "correct": "half",
       "hints": [
@@ -132,7 +172,8 @@
       ],
       "tooLow": "Not yet. At that angle the ray is still passing by, so u is not back to zero. Look further along the graph.",
       "tooHigh": "Too far. The ray has already left before that angle. Look where the curve first touches zero again.",
-      "explain": "Right. The ray leaves at phi equals pi. Your RK4 run lands there too. That is the Stage 1 check."
+      "explain": "Right. The ray leaves at phi equals pi. Your RK4 run lands there too. That is the Stage 1 check.",
+      "parse": "angle"
     }
   ],
   "recap": "So: b is the closest approach. u is one over r. And in flat space, u equals sine phi over b, returning to zero at phi equals pi."

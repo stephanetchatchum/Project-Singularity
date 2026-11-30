@@ -2,20 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Play, Pause, RotateCcw, Maximize2, ShieldCheck, Hand } from "lucide-react";
 import { findLesson } from "../lessons/registry";
-import type { Lesson as LessonT } from "../lessons/types";
+import { sceneValues } from "../lessons/types";
 import { player, usePlayer } from "../audio/player";
-import { RayScene, UGraph } from "../scenes/RayScene";
+import { SCENES } from "../scenes/registry";
 import { Equation } from "../components/Equation";
 import { Caption } from "../components/Caption";
 import { Activity } from "../components/Activity";
 import { useListeningMode } from "../components/listeningStore";
-
-/** Linear interpolation of the photon angle across the current beat. */
-function photonPhi(lesson: LessonT, beatIndex: number, progress: number): number | null {
-  const p = lesson.beats[beatIndex]?.scene.photon;
-  if (!p) return null;
-  return p.from + (p.to - p.from) * progress;
-}
 
 export function LessonPage() {
   const { lessonId = "" } = useParams();
@@ -39,7 +32,8 @@ export function LessonPage() {
   const mode = chosen ?? (active && s.status === "finished" ? "try" : "watch");
   const beat = lesson.beats[active ? s.beatIndex : 0];
   const progress = active ? s.progress : 0;
-  const phi = photonPhi(lesson, active ? s.beatIndex : 0, progress);
+  const vals = sceneValues(lesson, beat, progress);
+  const scene = SCENES[lesson.scene];
   const sections = [...new Set(lesson.beats.map((b) => b.section))];
   const playing = active && s.status === "playing";
   const atStart = !active || (s.status === "paused" && s.beatIndex === 0 && s.progress === 0);
@@ -53,9 +47,12 @@ export function LessonPage() {
           </span>
           <h1>{lesson.title}</h1>
         </div>
-        <span className="badge-validated" title={lesson.demoNote}>
+        <span
+          className={lesson.demoKind === "validated" ? "badge-validated" : "badge-illustrative"}
+          title={lesson.demoNote}
+        >
           <ShieldCheck size={14} aria-hidden="true" />
-          {lesson.demoKind === "validated" ? "Validated: RK4 vs exact answer" : "Illustration"}
+          {lesson.demoKind === "validated" ? "Validated demonstration" : "Illustration"}
         </span>
       </header>
 
@@ -71,10 +68,7 @@ export function LessonPage() {
       {mode === "watch" ? (
         <div className="lesson-grid">
           <section className="panel stage" aria-label="Demonstration">
-            <RayScene b={10} show={beat.scene.show} phi={phi} focus={beat.scene.focus} />
-            {beat.scene.show.includes("graph") && (
-              <UGraph b={10} phi={phi} focus={beat.scene.focus === "graph"} uMax={0.125} />
-            )}
+            <scene.View show={beat.scene.show} focus={beat.scene.focus} vals={vals} />
             {atStart && (
               <button className="big-play" onClick={() => player.play()} disabled={!active}>
                 <Play size={28} aria-hidden="true" />
