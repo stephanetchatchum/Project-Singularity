@@ -8,6 +8,9 @@ import { SPECS } from "../specs/specs";
 import { SPEC_ISSUES } from "../data/specIssues";
 import { JourneyMap } from "../components/JourneyMap";
 import { RevisitCard } from "../components/RevisitCard";
+import { nextLesson } from "../progress/focus";
+import { ProjectPicker } from "../components/ProjectPicker";
+import { useFocusProject } from "../data/focus";
 
 /** Mission control: one session to press play on, one build step, and the path. */
 export function Dashboard() {
@@ -24,18 +27,21 @@ export function Dashboard() {
     [],
   );
 
+  const focus = useFocusProject();
   const lessons = lessonsInOrder();
-  const next = lessons.find((l) => !runs?.some((r) => r.lessonId === l.id)) ?? lessons[0];
-  const nextDone = runs?.some((r) => r.lessonId === next.id);
+  // Next lesson: first unfinished one in the chosen project, else the next anywhere.
+  const finished = new Set((runs ?? []).map((r) => r.lessonId));
+  const next = nextLesson(focus?.project.id ?? lessons[0].projectId, lessons, finished);
+  const nextDone = finished.has(next.id);
   const nextProject = PROJECTS.find((p) => p.id === next.projectId)!;
   const openIssues = SPEC_ISSUES.filter((i) => i.status === "open");
 
-  // Next build step: the easiest project not completed, its first stage not done.
+  // Next build step: the chosen project (or the easiest unfinished), its first stage not done.
   const isDone = (pid: string, sid: string) =>
     (stages ?? []).some((s) => s.projectId === pid && s.stageId === sid && s.status === "done");
-  const buildProject = PROJECTS_BY_LEVEL.find(
-    (p) => states?.find((s) => s.id === p.id)?.status !== "completed",
-  );
+  const buildProject =
+    focus?.project ??
+    PROJECTS_BY_LEVEL.find((p) => states?.find((s) => s.id === p.id)?.status !== "completed");
   const buildStage =
     buildProject && SPECS[buildProject.id].stages.find((s) => !isDone(buildProject.id, s.id));
 
@@ -46,6 +52,8 @@ export function Dashboard() {
         <h1>Good to see you, Stephane.</h1>
       </header>
 
+      <ProjectPicker />
+
       <section className="panel mission">
         <div className="stack-sm">
           <span className="eyebrow">
@@ -55,7 +63,8 @@ export function Dashboard() {
           <p className="muted">{next.minutes} min listening, then one small task.</p>
           {nextDone && (
             <span className="ok-text small">
-              <Check size={14} aria-hidden="true" /> All lessons done. Replay any from the Studio.
+              <Check size={14} aria-hidden="true" /> Done before. Replay it, or pick a lesson in the
+              Studio.
             </span>
           )}
         </div>
@@ -68,7 +77,8 @@ export function Dashboard() {
         {buildProject && buildStage && (
           <section className="panel stack-sm">
             <span className="eyebrow">
-              <Hammer size={12} aria-hidden="true" /> Next build step · Level {buildProject.level}
+              <Hammer size={12} aria-hidden="true" /> Next build step · P{buildProject.number}{" "}
+              {buildProject.shortName}
             </span>
             <h3>
               P{buildProject.number} · {buildProject.stageUnit === "phase" ? "Phase" : "Stage"}{" "}

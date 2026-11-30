@@ -72,7 +72,10 @@ scripts/
 
 ## Learning order
 
-Projects are shown easiest first (requested 2026-11-30): P1 → P8 → P5 → P2 → P3 → P4 → P7 → P6.
+Nothing is locked: any project, stage, lesson or experiment can be opened at any time.
+Pick the project you are working on at the top of Mission (or "Work on this project" on its page);
+the next session and next build step follow it. With no choice, the easiest unfinished project is
+suggested. The suggested order is P1 → P8 → P5 → P2 → P3 → P4 → P7 → P6.
 The original project numbers stay as labels. P2 stays before P3 because the P3 spec reuses
 step_RK4 from the black hole project.
 

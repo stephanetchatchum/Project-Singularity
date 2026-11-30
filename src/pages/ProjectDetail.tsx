@@ -20,6 +20,7 @@ import { SpecItems } from "../components/SpecItems";
 import { player, usePlayer } from "../audio/player";
 import { EvidenceForm } from "../components/EvidenceForm";
 import { startStage } from "../progress/progress";
+import { setFocusProject, useFocusProject } from "../data/focus";
 
 /** One project: roadmap of its stages, plus the full spec, word for word. */
 export function ProjectDetail() {
@@ -27,6 +28,7 @@ export function ProjectDetail() {
   const meta = PROJECTS.find((p) => p.id === projectId);
   const spec = SPECS[projectId];
   const state = useLiveQuery(() => db.projectState.get(projectId), [projectId]);
+  const focus = useFocusProject();
   const stages = useLiveQuery(
     () => db.stageState.where("projectId").equals(projectId).toArray(),
     [projectId],
@@ -73,6 +75,16 @@ export function ProjectDetail() {
               text={spec.speech.overview}
               label="Listen to the overview"
             />
+          )}
+          {focus?.project.id === projectId && focus.chosen ? (
+            <span className="ok-text small">Your current project</span>
+          ) : (
+            <button
+              className="icon-text listen-btn"
+              onClick={() => void setFocusProject(projectId)}
+            >
+              Work on this project
+            </button>
           )}
           <span className="small muted row-inline">
             <FileText size={14} aria-hidden="true" /> Word for word from {meta.specFiles[0]}

@@ -4,12 +4,22 @@ import { Play, Check, ShieldCheck, FlaskConical } from "lucide-react";
 import { lessonsInOrder } from "../lessons/registry";
 import { PROJECTS_BY_LEVEL } from "../data/projects";
 import { db } from "../data/db";
+import { useFocusProject } from "../data/focus";
 
 /** Lessons grouped by project, easiest project first. One tap starts a session. */
 export function Studio() {
   const runs = useLiveQuery(() => db.lessonRuns.toArray(), []);
   const lessons = lessonsInOrder();
-  const next = lessons.find((l) => !runs?.some((r) => r.lessonId === l.id));
+  const focus = useFocusProject();
+  const unfinished = (l: (typeof lessons)[number]) => !runs?.some((r) => r.lessonId === l.id);
+  const next =
+    lessons.filter((l) => l.projectId === focus?.project.id).find(unfinished) ??
+    lessons.find(unfinished);
+  // The chosen project comes first; the rest keep the easiest-first order.
+  const chosen = focus?.chosen ? focus.project.id : null;
+  const projects = chosen
+    ? [...PROJECTS_BY_LEVEL].sort((a, b) => Number(b.id === chosen) - Number(a.id === chosen))
+    : PROJECTS_BY_LEVEL;
 
   return (
     <div className="stack">
@@ -17,16 +27,17 @@ export function Studio() {
         <span className="eyebrow">Learning studio</span>
         <h1>Listen, watch, try.</h1>
         <p className="muted">
-          {lessons.length} lessons, about 4 minutes each, easiest project first.
+          {lessons.length} lessons, about 4 minutes each. Start any of them, in any order.
         </p>
       </header>
-      {PROJECTS_BY_LEVEL.map((p) => {
+      {projects.map((p) => {
         const mine = lessons.filter((l) => l.projectId === p.id);
         if (mine.length === 0) return null;
         return (
           <section key={p.id} className="stack-sm">
             <span className="eyebrow">
               Level {p.level} · P{p.number} {p.title}
+              {chosen === p.id ? " · your current project" : ""}
             </span>
             <ul className="lesson-list stack-sm">
               {mine.map((l) => {
