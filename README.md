@@ -56,7 +56,7 @@ scripts/
 - [x] M1 One complete audio-visual lesson
 - [x] M2 Project Library with verbatim specs
 - [ ] M3 Dashboard, progress with evidence, notes, backups (in review)
-- [ ] M4 Experiment Lab
+- [ ] M4 Experiment Lab (in review)
 - [ ] M5 Exercises and spaced review
 - [ ] M6 Knowledge Library
 - [ ] M7+ Lesson content per project
