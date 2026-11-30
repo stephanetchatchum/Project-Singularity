@@ -3,7 +3,8 @@ import { AppShell } from "./AppShell";
 import { Dashboard } from "../pages/Dashboard";
 import { Projects } from "../pages/Projects";
 import { ProjectDetail } from "../pages/ProjectDetail";
-import { Lab, Knowledge } from "../pages/Placeholders";
+import { Knowledge } from "../pages/Placeholders";
+import { Lab, Experiment } from "../pages/Lab";
 import { Progress } from "../pages/Progress";
 import { Studio } from "../pages/Studio";
 import { LessonPage } from "../pages/Lesson";
@@ -20,6 +21,7 @@ const router = createHashRouter([
       { path: "/studio", element: <Studio /> },
       { path: "/studio/:lessonId", element: <LessonPage /> },
       { path: "/lab", element: <Lab /> },
+      { path: "/lab/:experimentId", element: <Experiment /> },
       { path: "/knowledge", element: <Knowledge /> },
       { path: "/progress", element: <Progress /> },
       { path: "/system", element: <System /> },
