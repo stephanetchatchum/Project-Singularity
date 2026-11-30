@@ -1063,3 +1063,37 @@ label.button {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Project picker */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: transparent;
+}
+.pick .mono {
+  color: var(--ink-3);
+}
+.pick.on {
+  border-color: var(--signal);
+  background: var(--signal-dim);
+  color: var(--signal);
+}
+.pick.on .mono {
+  color: var(--signal);
+}
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--signal);
+  cursor: pointer;
+}
