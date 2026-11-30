@@ -1,0 +1,168 @@
+{
+  "id": "p1-gravity-pull",
+  "projectId": "p1-slingshot",
+  "title": "How hard does gravity pull?",
+  "prepares": "P1 · Stage 1",
+  "minutes": 4,
+  "scene": "gravity",
+  "sceneDefaults": {
+    "r": 5
+  },
+  "demoKind": "validated",
+  "demoNote": "The arrow length and the readout come from a = G M / r² with the P1 toy units (G = 1, sun mass 1); the same formula the orbit lab checks with RK4.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "The idea",
+      "text": "A probe in space feels a pull from the sun. Let's measure that pull, one piece at a time.",
+      "scene": {
+        "show": ["sun", "probe"]
+      }
+    },
+    {
+      "id": "b2",
+      "section": "The idea",
+      "text": "The probe sits at a distance r from the sun. Here, r is 5.",
+      "scene": {
+        "show": ["sun", "probe", "r", "grid"],
+        "focus": "r"
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Strength",
+      "text": "The pull gets weaker with distance, as one over r squared. Watch the arrow shrink as the probe moves away.",
+      "scene": {
+        "show": ["sun", "probe", "r", "arrow", "grid"],
+        "focus": "arrow",
+        "anim": {
+          "name": "r",
+          "from": 2,
+          "to": 10
+        }
+      },
+      "equation": {
+        "tex": "a = \\frac{G\\,M}{\\htmlClass{term-r2}{r^2}}",
+        "highlight": ["term-r2"]
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Strength",
+      "text": "With G and the sun's mass both equal to 1, a probe at 5 feels 1 divided by 25. That is 0.04.",
+      "scene": {
+        "show": ["sun", "probe", "r", "arrow", "grid", "readouts"],
+        "focus": "readouts",
+        "set": {
+          "r": 5
+        }
+      },
+      "equation": {
+        "tex": "a = \\frac{G\\,M}{\\htmlClass{term-r2}{r^2}} = \\frac{1}{25} = 0.04",
+        "highlight": ["term-r2"]
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Direction",
+      "text": "The pull also has a direction: straight at the sun. An arrow of length one carries that direction.",
+      "scene": {
+        "show": ["sun", "probe", "arrow", "direction"],
+        "focus": "direction",
+        "set": {
+          "r": 5
+        }
+      },
+      "equation": {
+        "tex": "\\hat d = \\frac{\\vec r_i - \\vec r}{\\htmlClass{term-len}{|\\vec r_i - \\vec r|}}",
+        "highlight": ["term-len"]
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Direction",
+      "text": "Strength times direction puts the distance on the bottom three times. That is the cube in your formula.",
+      "scene": {
+        "show": ["sun", "probe", "arrow", "direction", "r"],
+        "focus": "arrow",
+        "set": {
+          "r": 5
+        }
+      },
+      "equation": {
+        "tex": "\\vec a = \\htmlClass{term-sum}{\\sum_i} \\frac{G\\,M_i\\,(\\vec r_i - \\vec r)}{\\htmlClass{term-cube}{|\\vec r_i - \\vec r|^{3}}}",
+        "highlight": ["term-cube"]
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Why it matters",
+      "text": "With several bodies, add one arrow per body. That single function is your whole Stage 1.",
+      "scene": {
+        "show": ["sun", "probe", "arrow", "r"],
+        "set": {
+          "r": 5
+        }
+      },
+      "equation": {
+        "tex": "\\vec a = \\htmlClass{term-sum}{\\sum_i} \\frac{G\\,M_i\\,(\\vec r_i - \\vec r)}{\\htmlClass{term-cube}{|\\vec r_i - \\vec r|^{3}}}",
+        "highlight": ["term-sum"]
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag the probe's distance r. Watch the arrow and the number a.",
+    "param": "r",
+    "label": "Distance r",
+    "min": 1.5,
+    "max": 11,
+    "step": 0.5,
+    "start": 5,
+    "show": ["sun", "probe", "r", "arrow", "grid", "readouts"]
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "The probe moves from r = 5 to r = 10. What happens to the pull?",
+      "options": [
+        {
+          "id": "half",
+          "text": "It halves"
+        },
+        {
+          "id": "quarter",
+          "text": "It becomes a quarter"
+        },
+        {
+          "id": "same",
+          "text": "It stays the same"
+        }
+      ],
+      "correct": "quarter",
+      "hints": [
+        "Drag r from 5 to 10 and read a.",
+        "The pull goes as one over r squared, and two squared is four."
+      ],
+      "why": {
+        "half": "Not quite. Halving would be one over r. The pull goes as one over r squared, so doubling r divides it by four.",
+        "same": "Not quite. Distance matters: the arrow shrinks as the probe moves away. Try dragging r."
+      },
+      "explain": "Right. Twice as far means one over two squared: a quarter of the pull."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "How big is the pull at r = 5, with G = 1 and M = 1?",
+      "unit": "",
+      "check": "accel-sun-r5",
+      "parse": "number",
+      "tolerance": 0.0005,
+      "hints": ["Use a = G M divided by r squared.", "r squared is 25."],
+      "tooLow": "That is too small. Use one divided by r squared, with r equal to five.",
+      "tooHigh": "That is too big. Did you divide by r instead of r squared?",
+      "explain": "Right: 1 divided by 25 is 0.04. That is the number Stage 1 asks you to match."
+    }
+  ],
+  "recap": "So: the pull is G M over r squared, it points at the body, and with several bodies you add the arrows. The cube comes from strength times direction."
+}

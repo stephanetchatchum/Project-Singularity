@@ -1,0 +1,158 @@
+{
+  "id": "p5-field-arrows",
+  "projectId": "p5-em-field",
+  "title": "An arrow at every point",
+  "prepares": "P5 · Phase 4",
+  "minutes": 4,
+  "scene": "field",
+  "sceneDefaults": {
+    "d": 2,
+    "q2": -1,
+    "gap": 4
+  },
+  "demoKind": "validated",
+  "demoNote": "Arrows come from E = k q r̂ / r² with k = 1, added as vectors, as in the P5 cheat sheet; tested: half the distance gives four times the field.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "The idea",
+      "text": "A charge changes the space around it. At every point there is an arrow: the electric field.",
+      "scene": {
+        "show": ["grid"]
+      }
+    },
+    {
+      "id": "b2",
+      "section": "The idea",
+      "text": "The arrow shows which way a tiny positive charge would be pushed, and how hard.",
+      "scene": {
+        "show": ["grid", "probe"],
+        "focus": "probe"
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Strength",
+      "text": "Move closer, and the push grows fast. The strength is k q over r squared.",
+      "scene": {
+        "show": ["probe", "rline"],
+        "focus": "probe",
+        "anim": {
+          "name": "d",
+          "from": 4,
+          "to": 1
+        }
+      },
+      "equation": {
+        "tex": "E = \\frac{k\\,q}{\\htmlClass{term-r2}{r^2}}",
+        "highlight": ["term-r2"]
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Strength",
+      "text": "Double the distance, and the field is four times weaker. In your code, k is simply 1.",
+      "scene": {
+        "show": ["probe", "rline"],
+        "focus": "rline",
+        "set": {
+          "d": 2
+        }
+      },
+      "equation": {
+        "tex": "E = \\frac{k\\,q}{\\htmlClass{term-r2}{r^2}}",
+        "highlight": ["term-r2"]
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Direction",
+      "text": "The direction points straight away from a positive charge: the point minus the charge, divided by the distance.",
+      "scene": {
+        "show": ["grid", "probe"],
+        "set": {
+          "d": 2
+        }
+      },
+      "equation": {
+        "tex": "\\hat r = \\frac{\\text{point} - \\text{charge}}{\\htmlClass{term-r}{r}}",
+        "highlight": ["term-r"]
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Superposition",
+      "text": "With two charges, each one adds its own arrow. The field is the sum: superposition.",
+      "scene": {
+        "show": ["grid", "second"]
+      },
+      "equation": {
+        "tex": "\\vec E_{total} = \\htmlClass{term-e1}{\\vec E_1} + \\htmlClass{term-e2}{\\vec E_2}",
+        "highlight": ["term-e1", "term-e2"]
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Why it matters",
+      "text": "That sum, inside one function called fieldAt, is your Phase 4.",
+      "scene": {
+        "show": ["grid", "second"]
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag the distance. Watch the arrow and the number E.",
+    "param": "d",
+    "label": "Distance r",
+    "min": 0.6,
+    "max": 5,
+    "step": 0.1,
+    "start": 2,
+    "show": ["grid", "probe", "rline"]
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "A charge is negative. Which way do its arrows point?",
+      "options": [
+        {
+          "id": "away",
+          "text": "Away from it"
+        },
+        {
+          "id": "toward",
+          "text": "Towards it"
+        },
+        {
+          "id": "sideways",
+          "text": "Sideways around it"
+        }
+      ],
+      "correct": "toward",
+      "hints": [
+        "A tiny positive test charge is attracted to a negative charge.",
+        "Opposite charges attract."
+      ],
+      "why": {
+        "away": "Not quite. Away is for a positive charge. A negative q flips the sign, so the arrows point towards it.",
+        "sideways": "Not quite. A single point charge pushes or pulls straight along the line to it, never sideways."
+      },
+      "explain": "Right. A negative charge pulls a positive test charge in, so its arrows point towards it."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "With q = 1 and k = 1, how strong is the field at distance 2?",
+      "unit": "",
+      "check": "field-q1-r2",
+      "parse": "number",
+      "tolerance": 0.001,
+      "hints": ["E is k q divided by r squared.", "Two squared is four."],
+      "tooLow": "Too small. Check: 1 divided by 4.",
+      "tooHigh": "Too big. Divide by r squared, not by r.",
+      "explain": "Right: one quarter, 0.25. The distance is squared."
+    }
+  ],
+  "recap": "The field is an arrow at every point: strength k q over r squared, direction away from positive charges. With several charges, add the arrows."
+}

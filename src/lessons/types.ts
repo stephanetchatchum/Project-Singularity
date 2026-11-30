@@ -3,18 +3,21 @@
  * sentence plus what the screen should show while it is spoken.
  *
  * The scene is a pure function of (beat, progress within beat), so pausing,
- * replaying or skipping always shows the right picture.
+ * replaying or skipping always shows the right picture. Each lesson names its
+ * scene (src/scenes/registry.tsx); layers and values are that scene's own.
  */
 
-/** Layers of the ray scene that can be switched on per beat. */
-export type SceneLayer = "centre" | "ray" | "b" | "photon" | "r" | "phi" | "readouts" | "graph";
-
 export interface SceneState {
-  show: SceneLayer[];
-  /** Photon angle moves from `from` to `to` (radians) as the beat plays. */
-  photon?: { from: number; to: number };
+  /** Layers of the lesson's scene to draw. */
+  show: string[];
   /** One layer to draw in the "being explained" colour. */
-  focus?: SceneLayer;
+  focus?: string;
+  /** Fixed values for this beat, e.g. { r: 5 }. */
+  set?: Record<string, number>;
+  /** A value that moves from `from` to `to` while the sentence is spoken. */
+  anim?: { name: string; from: number; to: number };
+  /** Ray scene shorthand: the photon angle φ moves from `from` to `to`. */
+  photon?: { from: number; to: number };
 }
 
 export interface EquationState {
@@ -53,8 +56,10 @@ export interface NumberTask {
   id: string;
   prompt: string;
   unit: string;
-  /** Checked against a live computation, not a stored number. */
-  check: "flat-escape-angle";
+  /** Name of a live computation in src/lessons/checks.ts; never a stored answer. */
+  check: string;
+  /** Read the answer as an angle ("pi/2", "180°") or a plain number. */
+  parse?: "angle" | "number";
   tolerance: number;
   hints: string[];
   /** Spoken when the answer is below / above the correct value. */
@@ -65,6 +70,21 @@ export interface NumberTask {
 
 export type Task = ChoiceTask | NumberTask;
 
+export interface Explore {
+  prompt: string;
+  /** The scene value the slider changes. */
+  param: string;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  start: number;
+  /** Layers shown while exploring. */
+  show: string[];
+  /** Other fixed values while exploring. */
+  set?: Record<string, number>;
+}
+
 export interface Lesson {
   id: string;
   projectId: string;
@@ -72,12 +92,23 @@ export interface Lesson {
   /** Which spec stage this lesson prepares. */
   prepares: string;
   minutes: number;
+  /** Scene id from src/scenes/registry.tsx. */
+  scene: string;
+  /** Scene values before any beat changes them. */
+  sceneDefaults?: Record<string, number>;
   /** Is the demonstration a checked numerical result or only an illustration? */
   demoKind: "validated" | "illustrative";
   demoNote: string;
   beats: Beat[];
-  /** The small task at the end: explore b, then answer. */
-  explore: { prompt: string; bMin: number; bMax: number; bStart: number };
+  explore: Explore;
   tasks: Task[];
   recap: string;
+}
+
+/** Scene values for one moment: defaults, then the beat's fixed values, then its animation. */
+export function sceneValues(lesson: Lesson, beat: Beat, progress: number): Record<string, number> {
+  const vals: Record<string, number> = { ...lesson.sceneDefaults, ...beat.scene.set };
+  const a = beat.scene.anim ?? (beat.scene.photon && { name: "phi", ...beat.scene.photon });
+  if (a) vals[a.name] = a.from + (a.to - a.from) * progress;
+  return vals;
 }

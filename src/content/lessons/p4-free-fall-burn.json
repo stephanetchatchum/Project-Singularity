@@ -1,0 +1,197 @@
+{
+  "id": "p4-free-fall-burn",
+  "projectId": "p4-ai-pilot",
+  "title": "Free fall and the burn",
+  "prepares": "P4 · Stage 1, hand-checks 1–2",
+  "minutes": 5,
+  "scene": "drop",
+  "sceneDefaults": {
+    "tw": 3,
+    "hb": -1,
+    "t": 0
+  },
+  "demoKind": "validated",
+  "demoNote": "Constant g = 9.81 m/s² and constant thrust, solved exactly step by step; tested against hand-check 1 (140.07 m/s after 14.28 s).",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "Free fall",
+      "text": "A rocket starts at 1,000 metres and falls with no engine.",
+      "scene": {
+        "show": ["speed"],
+        "set": {
+          "t": 0
+        }
+      }
+    },
+    {
+      "id": "b2",
+      "section": "Free fall",
+      "text": "It falls faster and faster. After 14.3 seconds it hits the ground at 140 metres per second.",
+      "scene": {
+        "show": ["speed"],
+        "focus": "speed",
+        "anim": {
+          "name": "t",
+          "from": 0,
+          "to": 14.28
+        }
+      },
+      "equation": {
+        "tex": "v = \\sqrt{2\\,g\\,\\htmlClass{term-h}{h}}",
+        "highlight": ["term-h"]
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Free fall",
+      "text": "That speed is the square root of 2 g h. With g = 9.81 and h = 1,000, you get 140.",
+      "scene": {
+        "show": ["speed"],
+        "set": {
+          "t": 14.28
+        }
+      },
+      "equation": {
+        "tex": "v = \\sqrt{2\\,\\htmlClass{term-g}{g}\\,\\htmlClass{term-h}{h}} = \\sqrt{19620} \\approx 140",
+        "highlight": ["term-g", "term-h"]
+      }
+    },
+    {
+      "id": "b4",
+      "section": "The engine",
+      "text": "Give the rocket an engine three times its weight. Burning, it slows at two g: 19.62 metres per second squared.",
+      "speech": "Give the rocket an engine three times its weight. Burning, it slows at two g: nineteen point six two metres per second squared.",
+      "scene": {
+        "show": ["speed"],
+        "set": {
+          "t": 0
+        }
+      },
+      "equation": {
+        "tex": "a_{net} = (\\htmlClass{term-tw}{T/W} - 1)\\,g = 2g",
+        "highlight": ["term-tw"]
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Too early",
+      "text": "Light the engine too early, at 500 metres, and the rocket stops in mid-air.",
+      "scene": {
+        "show": ["speed", "burn"],
+        "focus": "burn",
+        "set": {
+          "hb": 500
+        },
+        "anim": {
+          "name": "t",
+          "from": 0,
+          "to": 15.2
+        }
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Just right",
+      "text": "Dropped from rest, the burn must start at 1,000 divided by 3: about 333 metres.",
+      "scene": {
+        "show": ["speed", "burn", "ideal"],
+        "focus": "ideal",
+        "set": {
+          "hb": 333.333
+        },
+        "anim": {
+          "name": "t",
+          "from": 0,
+          "to": 17.5
+        }
+      },
+      "equation": {
+        "tex": "h_{burn} = \\frac{\\htmlClass{term-h0}{h_0}}{T/W}",
+        "highlight": ["term-h0"]
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Your spec",
+      "text": "Your hand-check 2 gives 500 metres: the stopping distance from 140 metres per second.",
+      "scene": {
+        "show": ["speed", "burn", "ideal"],
+        "set": {
+          "hb": 500,
+          "t": 30
+        }
+      }
+    },
+    {
+      "id": "b8",
+      "section": "Your spec",
+      "text": "How that fits Stage 4 is open question P4-01, waiting for your decision.",
+      "scene": {
+        "show": ["speed", "burn", "ideal"],
+        "set": {
+          "hb": 500,
+          "t": 30
+        }
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag the burn height. Aim for zero speed exactly at the ground.",
+    "param": "hb",
+    "label": "Burn height (m)",
+    "min": 0,
+    "max": 1000,
+    "step": 1,
+    "start": 500,
+    "show": ["speed", "burn", "ideal"],
+    "set": {
+      "t": 30
+    }
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "Dropped from 1,000 m with T/W = 3, you light the engine at 500 m. What happens?",
+      "options": [
+        {
+          "id": "soft",
+          "text": "A soft landing"
+        },
+        {
+          "id": "crash",
+          "text": "It crashes"
+        },
+        {
+          "id": "hover",
+          "text": "It stops in mid-air"
+        }
+      ],
+      "correct": "hover",
+      "hints": [
+        "At 500 metres, how fast is it falling? Not 140 yet.",
+        "It is only at about 99 metres per second, so it stops within about 250 metres."
+      ],
+      "why": {
+        "soft": "Not quite. At 500 metres it falls at only 99 metres per second, so full thrust stops it 250 metres up.",
+        "crash": "Not quite. Lighting early never crashes it: there is more than enough height to stop."
+      },
+      "explain": "Right. It stops at about 250 metres and would hover or climb. A soft landing needs a later burn."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "Hand-check 1: speed after falling 1,000 m, in m/s?",
+      "unit": "m/s",
+      "check": "freefall-1000",
+      "parse": "number",
+      "tolerance": 0.5,
+      "hints": ["v equals the square root of 2 g h.", "2 times 9.81 times 1,000 is 19,620."],
+      "tooLow": "Too low. Check: the square root of 19,620.",
+      "tooHigh": "Too high. Use g = 9.81 and the square root of 2 g h.",
+      "explain": "Right: about 140 metres per second. That is your Stage 1 check."
+    }
+  ],
+  "recap": "Free fall from h gives the square root of 2 g h. Full thrust brakes at T over W minus one, times g. From rest, the burn starts at h0 divided by T over W."
+}

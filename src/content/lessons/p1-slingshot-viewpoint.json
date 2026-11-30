@@ -1,0 +1,160 @@
+{
+  "id": "p1-slingshot-viewpoint",
+  "projectId": "p1-slingshot",
+  "title": "The slingshot trick",
+  "prepares": "P1 · Hand-check 1, Stages 4–5",
+  "minutes": 4,
+  "scene": "viewpoint",
+  "sceneDefaults": {
+    "step": 0,
+    "u": 1
+  },
+  "demoKind": "validated",
+  "demoNote": "Exact arithmetic of hand-check 1: subtract the planet's velocity, turn the probe round, add it back.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "The idea",
+      "text": "A slingshot steals speed from a moving planet. The whole trick is changing your point of view.",
+      "scene": {
+        "show": ["sun"]
+      }
+    },
+    {
+      "id": "b2",
+      "section": "The idea",
+      "text": "Seen from the sun, the planet moves at plus one, and the probe comes the other way at minus one.",
+      "scene": {
+        "show": ["sun"],
+        "focus": "sun"
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Planet's view",
+      "text": "Now ride along with the planet: subtract its plus one from everything. The probe arrives at minus two.",
+      "scene": {
+        "show": ["sun", "planet"],
+        "focus": "planet",
+        "set": {
+          "step": 1
+        }
+      },
+      "equation": {
+        "tex": "\\htmlClass{term-rel}{v - u} = -1 - 1 = -2",
+        "highlight": ["term-rel"]
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Planet's view",
+      "text": "Seen from the planet, a flyby only turns the probe. A perfect pass sends it back at plus two, the same speed.",
+      "scene": {
+        "show": ["sun", "planet"],
+        "focus": "planet",
+        "set": {
+          "step": 3
+        }
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Back to the sun",
+      "text": "Back in the sun's view, add the planet's plus one again. The probe leaves at plus three.",
+      "scene": {
+        "show": ["sun", "planet"],
+        "focus": "sun",
+        "set": {
+          "step": 4
+        }
+      },
+      "equation": {
+        "tex": "v_{after} = \\htmlClass{term-turn}{+2} + \\htmlClass{term-u}{1} = 3",
+        "highlight": ["term-turn", "term-u"]
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Why it matters",
+      "text": "Speed went from one to three: a gain of twice the planet's speed. Your game will gain less, because real passes turn less.",
+      "scene": {
+        "show": ["sun", "planet"],
+        "set": {
+          "step": 4
+        }
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Why it matters",
+      "text": "Subtract, turn, add back: that recipe is exactly the check in your Stage 5.",
+      "scene": {
+        "show": ["sun", "planet"],
+        "set": {
+          "step": 4
+        }
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag the planet's speed. Watch how much the probe gains.",
+    "param": "u",
+    "label": "Planet speed",
+    "min": 0,
+    "max": 2,
+    "step": 0.25,
+    "start": 1,
+    "show": ["sun", "planet"],
+    "set": {
+      "step": 4
+    }
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "The planet moves at plus 2 instead. What is the best possible gain?",
+      "options": [
+        {
+          "id": "two",
+          "text": "2"
+        },
+        {
+          "id": "four",
+          "text": "4"
+        },
+        {
+          "id": "six",
+          "text": "6"
+        }
+      ],
+      "correct": "four",
+      "hints": [
+        "Drag the planet speed to 2 and read the gain.",
+        "The gain is always twice the planet's speed."
+      ],
+      "why": {
+        "two": "Not quite. That is the planet's speed. The probe gains it twice: once going in, once coming out.",
+        "six": "Not quite. Six would be three times the planet's speed. Try the slider."
+      },
+      "explain": "Right. The best case gains twice the planet's speed: four."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "Hand-check 1: what is the probe's final speed in the sun's view?",
+      "unit": "",
+      "check": "slingshot-best-case",
+      "parse": "number",
+      "tolerance": 0.01,
+      "hints": [
+        "Follow the steps: subtract, turn round, add back.",
+        "Minus one minus one is minus two. Turned round: plus two. Then add one."
+      ],
+      "tooLow": "Not yet. Remember to add the planet's speed back at the end.",
+      "tooHigh": "Too big. In the planet's view the speed stays two. Then add one.",
+      "explain": "Right: three. A gain of two, twice the planet's speed."
+    }
+  ],
+  "recap": "Change to the planet's view, turn the probe round, change back. The planet's own motion is where the extra speed comes from."
+}

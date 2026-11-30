@@ -1,0 +1,155 @@
+{
+  "id": "p8-ndvi-light",
+  "projectId": "p8-earth-obs",
+  "title": "Plants glow in near-infrared",
+  "prepares": "P8 · Stage 4",
+  "minutes": 4,
+  "scene": "spectrum",
+  "sceneDefaults": {
+    "nir": 0.5,
+    "red": 0.1
+  },
+  "demoKind": "illustrative",
+  "demoNote": "The reflectance curves are typical shapes drawn for teaching, not measurements. The NDVI formula and hand-check 1 are exact.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "The idea",
+      "text": "A satellite photographs the Earth in many colours, including colours your eyes cannot see.",
+      "scene": {
+        "show": []
+      }
+    },
+    {
+      "id": "b2",
+      "section": "Light",
+      "text": "Each surface reflects a different amount of light at each wavelength. This curve is water.",
+      "scene": {
+        "show": ["water"],
+        "focus": "water"
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Light",
+      "text": "Bare soil reflects a little more as the wavelength grows.",
+      "scene": {
+        "show": ["water", "soil"],
+        "focus": "soil"
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Plants",
+      "text": "Healthy plants are special. They absorb red light, then reflect lots of near-infrared, just past what we can see.",
+      "scene": {
+        "show": ["water", "soil", "veg"],
+        "focus": "veg"
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Bands",
+      "text": "Sentinel-2 measures red light in band B04.",
+      "scene": {
+        "show": ["water", "soil", "veg", "bands"],
+        "focus": "red"
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Bands",
+      "text": "And near-infrared in band B08. Living leaves are bright here.",
+      "scene": {
+        "show": ["water", "soil", "veg", "bands"],
+        "focus": "nir"
+      }
+    },
+    {
+      "id": "b7",
+      "section": "NDVI",
+      "text": "NDVI compares the two: near-infrared minus red, divided by their sum.",
+      "scene": {
+        "show": ["water", "soil", "veg", "bands", "ndvi"]
+      },
+      "equation": {
+        "tex": "NDVI = \\frac{\\htmlClass{term-nir}{NIR} - \\htmlClass{term-red}{Red}}{NIR + Red}",
+        "highlight": ["term-nir", "term-red"]
+      }
+    },
+    {
+      "id": "b8",
+      "section": "NDVI",
+      "text": "Water comes out below zero, soil near 0.1, and healthy plants between 0.6 and 0.9.",
+      "scene": {
+        "show": ["water", "soil", "veg", "bands", "ndvi"]
+      }
+    },
+    {
+      "id": "b9",
+      "section": "Why it matters",
+      "text": "Do this for many dates, and you get a film of how the land changes through the seasons.",
+      "scene": {
+        "show": ["veg", "bands", "ndvi"]
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag near-infrared, with red fixed at 0.1. Watch NDVI.",
+    "param": "nir",
+    "label": "Near-infrared reflectance",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "start": 0.5,
+    "show": ["bars"],
+    "set": {
+      "red": 0.1
+    }
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "Which surface reflects the most near-infrared?",
+      "options": [
+        {
+          "id": "water",
+          "text": "Water"
+        },
+        {
+          "id": "soil",
+          "text": "Bare soil"
+        },
+        {
+          "id": "plants",
+          "text": "Healthy plants"
+        }
+      ],
+      "correct": "plants",
+      "hints": [
+        "Look at the curves to the right of 760 nanometres.",
+        "The tallest curve on the right belongs to living leaves."
+      ],
+      "why": {
+        "water": "Not quite. Water absorbs near-infrared: its curve is almost zero there. That is why its NDVI is negative.",
+        "soil": "Close: soil does reflect some. But healthy leaves reflect far more near-infrared."
+      },
+      "explain": "Right. Living leaves reflect lots of near-infrared, which makes their NDVI high."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "Hand-check 1: NIR = 0.5 and Red = 0.1. What is NDVI?",
+      "unit": "",
+      "check": "ndvi-hand-check",
+      "parse": "number",
+      "tolerance": 0.001,
+      "hints": ["Top: 0.5 minus 0.1. Bottom: 0.5 plus 0.1.", "0.4 divided by 0.6."],
+      "tooLow": "Too small. Check the top: near-infrared minus red is 0.4.",
+      "tooHigh": "Too big. Divide by the sum, 0.6, not by red alone.",
+      "explain": "Right: 0.4 divided by 0.6 is 0.667. That is your Stage 4 test."
+    }
+  ],
+  "recap": "Plants absorb red and reflect near-infrared. NDVI is near-infrared minus red, over their sum: high for plants, near zero for soil, negative for water."
+}

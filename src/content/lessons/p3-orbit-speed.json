@@ -1,0 +1,160 @@
+{
+  "id": "p3-orbit-speed",
+  "projectId": "p3-rocket-orbit",
+  "title": "Falling sideways",
+  "prepares": "P3 · Stages 2–3",
+  "minutes": 4,
+  "scene": "cannon",
+  "sceneDefaults": {
+    "v": 7788
+  },
+  "demoKind": "validated",
+  "demoNote": "Paths use real gravity mu / r² with RK4 (no air, as in P3 Stage 2); the circular speed matches the spec's 7,788 m/s at 200 km.",
+  "beats": [
+    {
+      "id": "b1",
+      "section": "The idea",
+      "text": "A rocket does not reach orbit by going up. It reaches orbit by going sideways, very fast.",
+      "scene": {
+        "show": []
+      }
+    },
+    {
+      "id": "b2",
+      "section": "Too slow",
+      "text": "Fire sideways from 200 kilometres up at 6,000 metres per second, and the path curves back to the ground.",
+      "scene": {
+        "show": ["path"],
+        "focus": "path",
+        "set": {
+          "v": 6000
+        }
+      }
+    },
+    {
+      "id": "b3",
+      "section": "Faster",
+      "text": "Fire faster, and the ground curves away beneath it before it can land.",
+      "scene": {
+        "show": ["path", "circle"],
+        "anim": {
+          "name": "v",
+          "from": 6000,
+          "to": 7700
+        }
+      }
+    },
+    {
+      "id": "b4",
+      "section": "Orbit",
+      "text": "At 7,788 metres per second it keeps missing the ground forever: a circular orbit.",
+      "scene": {
+        "show": ["path", "circle"],
+        "focus": "speed",
+        "set": {
+          "v": 7788
+        }
+      },
+      "equation": {
+        "tex": "v = \\sqrt{\\frac{\\htmlClass{term-mu}{\\mu}}{\\htmlClass{term-r}{r}}}",
+        "highlight": ["term-mu", "term-r"]
+      }
+    },
+    {
+      "id": "b5",
+      "section": "Orbit",
+      "text": "Mu is G times the Earth's mass, and r is measured from the Earth's centre, not from the ground.",
+      "scene": {
+        "show": ["path", "circle"],
+        "focus": "circle",
+        "set": {
+          "v": 7788
+        }
+      },
+      "equation": {
+        "tex": "v = \\sqrt{\\frac{\\htmlClass{term-mu}{\\mu}}{\\htmlClass{term-r}{r}}}",
+        "highlight": ["term-r"]
+      }
+    },
+    {
+      "id": "b6",
+      "section": "Faster still",
+      "text": "Faster still, and the circle stretches into a bigger ellipse.",
+      "scene": {
+        "show": ["path", "circle"],
+        "set": {
+          "v": 9000
+        }
+      }
+    },
+    {
+      "id": "b7",
+      "section": "Why it matters",
+      "text": "Launching this circle, and checking it returns after 88.35 minutes, is your Stage 2.",
+      "scene": {
+        "show": ["path", "circle"],
+        "set": {
+          "v": 7788
+        }
+      }
+    }
+  ],
+  "explore": {
+    "prompt": "Drag the launch speed. Find the circle.",
+    "param": "v",
+    "label": "Launch speed (m/s)",
+    "min": 5000,
+    "max": 11000,
+    "step": 50,
+    "start": 7000,
+    "show": ["path", "circle"]
+  },
+  "tasks": [
+    {
+      "kind": "choice",
+      "id": "t1",
+      "prompt": "You launch sideways at 6,000 m/s from 200 km. What happens?",
+      "options": [
+        {
+          "id": "circle",
+          "text": "A circular orbit"
+        },
+        {
+          "id": "falls",
+          "text": "It falls back to Earth"
+        },
+        {
+          "id": "escape",
+          "text": "It escapes"
+        }
+      ],
+      "correct": "falls",
+      "hints": [
+        "Drag the speed to 6,000 and look at the path.",
+        "A circle needs about 7,788 metres per second here."
+      ],
+      "why": {
+        "circle": "Not quite. A circle needs about 7,788 metres per second at 200 kilometres.",
+        "escape": "Not quite. Escaping needs far more: about the square root of 2 times the circular speed."
+      },
+      "explain": "Right. 6,000 is too slow: the path curves back into the Earth, as in your Stage 3."
+    },
+    {
+      "kind": "number",
+      "id": "t2",
+      "prompt": "Circular orbit speed at 200 km, in m/s?",
+      "unit": "m/s",
+      "check": "orbit-speed-200km",
+      "parse": "number",
+      "tolerance": 10,
+      "hints": [
+        "v is the square root of mu divided by r.",
+        "r is 6,371,000 plus 200,000 metres; mu is 3.986 times ten to the fourteen."
+      ],
+      "tooLow": "Too low. Did you use the Earth's radius plus 200 kilometres, in metres?",
+      "tooHigh": "Too high. Check that r is in metres and includes the Earth's radius.",
+      "explain": "Right: about 7,788 metres per second. That is hand-check 2."
+    }
+  ],
+  "recap": "Orbit means falling sideways fast enough to keep missing the ground. The circular speed is the square root of mu over r, with r from the Earth's centre."
+}
