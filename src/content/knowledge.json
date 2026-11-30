@@ -1,0 +1,750 @@
+{
+  "concepts": [
+    {
+      "id": "vectors",
+      "title": "Vectors",
+      "area": "Mathematics",
+      "summary": "A vector is an arrow: a size and a direction, written as numbers like x, y and z. Forces, velocities and fields are all vectors.",
+      "prereqs": [],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1", "2", "3"]
+        },
+        {
+          "projectId": "p5-em-field",
+          "stages": ["4", "5"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["2", "6"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["6"]
+        }
+      ],
+      "lessons": ["p1-gravity-pull", "p5-field-arrows"],
+      "lab": ["orbits", "efield"]
+    },
+    {
+      "id": "functions-graphs",
+      "title": "Functions and graphs",
+      "area": "Mathematics",
+      "summary": "A function turns one number into another. A graph draws it, so you can see how one quantity changes with another.",
+      "prereqs": [],
+      "usedIn": [
+        {
+          "projectId": "p8-earth-obs",
+          "stages": ["6", "7"]
+        },
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["1", "3"]
+        },
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["3"]
+        }
+      ],
+      "lessons": ["p2-light-flat-space"],
+      "lab": ["ndvi", "heat-wave"]
+    },
+    {
+      "id": "trigonometry",
+      "title": "Trigonometry",
+      "area": "Mathematics",
+      "summary": "Sine and cosine split a unit arrow into its sideways and upward parts. atan2 turns them back into the angle, in the right quarter of the circle.",
+      "prereqs": ["functions-graphs"],
+      "usedIn": [
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["1", "5"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["6"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["6"]
+        }
+      ],
+      "lessons": ["p2-light-flat-space"],
+      "lab": ["photon-fan"]
+    },
+    {
+      "id": "logarithms",
+      "title": "Exponentials and logarithms",
+      "area": "Mathematics",
+      "summary": "An exponential grows or shrinks by the same factor each step. A logarithm asks how many steps it took. The rocket equation and heat decay both use them.",
+      "prereqs": ["functions-graphs"],
+      "usedIn": [
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["1", "4", "9"]
+        },
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["3", "8"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["rocket-equation", "heat-wave"]
+    },
+    {
+      "id": "derivatives",
+      "title": "Derivatives",
+      "area": "Mathematics",
+      "summary": "A derivative is a rate of change: how fast something changes, right now. Speed is the derivative of position.",
+      "prereqs": ["functions-graphs"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["1"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["1"]
+        },
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": ["p7-finite-difference"],
+      "lab": ["integrators"]
+    },
+    {
+      "id": "integration",
+      "title": "Integration as accumulation",
+      "area": "Mathematics",
+      "summary": "Integration adds up many tiny changes. Step by step, a simulation integrates velocity into position.",
+      "prereqs": ["derivatives"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["10"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["integrators", "orbits"]
+    },
+    {
+      "id": "odes",
+      "title": "Differential equations",
+      "area": "Mathematics",
+      "summary": "A differential equation says how something changes, not what it is. Solving it means finding the motion that obeys that rule.",
+      "prereqs": ["derivatives"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1"]
+        },
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["1", "2"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["2"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": ["p1-gravity-pull", "p2-light-flat-space"],
+      "lab": ["integrators"]
+    },
+    {
+      "id": "rk4",
+      "title": "Numerical integration: Euler and RK4",
+      "area": "Mathematics",
+      "summary": "A computer solves a differential equation in small steps. Euler uses one slope per step; RK4 blends four, and is far more accurate.",
+      "prereqs": ["odes"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1", "10"]
+        },
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["1", "2"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["2"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": ["p2-light-flat-space"],
+      "lab": ["integrators"]
+    },
+    {
+      "id": "step-size",
+      "title": "Time step and accuracy",
+      "area": "Mathematics",
+      "summary": "Halve the step and check the answer barely changes: that is how you learn to trust a simulation.",
+      "prereqs": ["rk4"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["10"]
+        },
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["2"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["integrators"]
+    },
+    {
+      "id": "bisection",
+      "title": "Bisection search",
+      "area": "Mathematics",
+      "summary": "To find where something changes, test the middle of a range and keep the half where the change happens. Each test halves the gap.",
+      "prereqs": ["functions-graphs"],
+      "usedIn": [
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["4"]
+        }
+      ],
+      "lessons": ["p2-bend-shadow"],
+      "lab": ["photon-fan"]
+    },
+    {
+      "id": "finite-differences",
+      "title": "Finite differences",
+      "area": "Mathematics",
+      "summary": "On a grid, a derivative becomes a difference between neighbouring values, divided by the spacing.",
+      "prereqs": ["derivatives"],
+      "usedIn": [
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["2", "3"]
+        },
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["2", "5"]
+        }
+      ],
+      "lessons": ["p7-finite-difference"],
+      "lab": ["heat-wave"]
+    },
+    {
+      "id": "pdes",
+      "title": "Partial differential equations",
+      "area": "Mathematics",
+      "summary": "A partial differential equation links changes in space and in time, like heat spreading along a rod.",
+      "prereqs": ["odes", "finite-differences"],
+      "usedIn": [
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["3", "6", "8"]
+        },
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["6"]
+        }
+      ],
+      "lessons": ["p7-finite-difference"],
+      "lab": ["heat-wave"]
+    },
+    {
+      "id": "stability",
+      "title": "Numerical stability",
+      "area": "Mathematics",
+      "summary": "A method is stable when small errors stay small. Too large a time step makes explicit methods explode.",
+      "prereqs": ["finite-differences"],
+      "usedIn": [
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["4", "6"]
+        },
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["6"]
+        }
+      ],
+      "lessons": ["p7-finite-difference"],
+      "lab": ["heat-wave"]
+    },
+    {
+      "id": "grids-indexing",
+      "title": "Grids and indexing",
+      "area": "Computing",
+      "summary": "A 3D grid is stored as one long list. The formula x plus nx times, y plus ny times z, finds each cell.",
+      "prereqs": [],
+      "usedIn": [
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["3", "9"]
+        },
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["8"]
+        },
+        {
+          "projectId": "p8-earth-obs",
+          "stages": ["3"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["fluid"]
+    },
+    {
+      "id": "iterative-solvers",
+      "title": "Iterative solvers",
+      "area": "Mathematics",
+      "summary": "Jacobi and Gauss–Seidel improve a guess again and again until an equation is satisfied. Better solvers need far fewer rounds.",
+      "speech": "Jacobi and Gauss-Seidel improve a guess again and again until an equation is satisfied. Better solvers need far fewer rounds.",
+      "prereqs": ["grids-indexing"],
+      "usedIn": [
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["5", "8", "13"]
+        }
+      ],
+      "lessons": ["p6-divergence"],
+      "lab": ["fluid"]
+    },
+    {
+      "id": "statistics",
+      "title": "Averages, medians and rates",
+      "area": "Mathematics",
+      "summary": "An average summarises many numbers, a median ignores outliers, and a success rate counts wins out of tries.",
+      "prereqs": [],
+      "usedIn": [
+        {
+          "projectId": "p8-earth-obs",
+          "stages": ["6", "7"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["5", "9", "11"]
+        },
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["12", "13"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "optimization",
+      "title": "Optimisation and learning",
+      "area": "Mathematics",
+      "summary": "Optimisation nudges numbers to make a score better, step by step. Training a neural network or a learning agent works this way.",
+      "prereqs": ["derivatives", "statistics"],
+      "usedIn": [
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["9"]
+        },
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["12", "14"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "newton-gravity",
+      "title": "Newton's gravity",
+      "area": "Physics",
+      "summary": "Every mass pulls every other mass, with a strength that falls as one over the distance squared.",
+      "prereqs": ["vectors"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1", "3"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": ["p1-gravity-pull"],
+      "lab": ["orbits"]
+    },
+    {
+      "id": "energy",
+      "title": "Conservation of energy",
+      "area": "Physics",
+      "summary": "With no thrust and no drag, kinetic plus potential energy stays constant. Energy that drifts in a simulation means a bug.",
+      "prereqs": ["newton-gravity"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["orbits", "integrators"]
+    },
+    {
+      "id": "angular-momentum",
+      "title": "Angular momentum",
+      "area": "Physics",
+      "summary": "Position crossed with velocity stays constant for a body pulled towards one centre.",
+      "prereqs": ["vectors", "newton-gravity"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["orbits"]
+    },
+    {
+      "id": "orbits",
+      "title": "Orbits",
+      "area": "Physics",
+      "summary": "An orbit is falling sideways fast enough to keep missing the ground. The circular speed is the square root of mu over r.",
+      "prereqs": ["newton-gravity"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["1"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["2", "3", "7", "8"]
+        }
+      ],
+      "lessons": ["p3-orbit-speed"],
+      "lab": ["orbits"]
+    },
+    {
+      "id": "gravity-assist",
+      "title": "Gravity assist",
+      "area": "Physics",
+      "summary": "Seen from a moving planet, a flyby only turns the probe. Seen from the sun, that turn changes its speed.",
+      "prereqs": ["vectors", "orbits"],
+      "usedIn": [
+        {
+          "projectId": "p1-slingshot",
+          "stages": ["4", "5", "9", "11"]
+        }
+      ],
+      "lessons": ["p1-slingshot-viewpoint"],
+      "lab": []
+    },
+    {
+      "id": "kinematics",
+      "title": "Free fall and stopping",
+      "area": "Physics",
+      "summary": "With constant acceleration a, speed after a distance d is the square root of 2 a d. It sets both the impact speed and the stopping distance.",
+      "prereqs": ["derivatives"],
+      "usedIn": [
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["1", "4"]
+        },
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["1"]
+        }
+      ],
+      "lessons": ["p4-free-fall-burn"],
+      "lab": ["landing"]
+    },
+    {
+      "id": "rocket-equation",
+      "title": "Thrust and the rocket equation",
+      "area": "Physics",
+      "summary": "A rocket speeds up by throwing mass backwards. Delta v equals the exhaust speed times the log of the mass ratio.",
+      "prereqs": ["logarithms"],
+      "usedIn": [
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["1", "4", "9", "10"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["2"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["rocket-equation"]
+    },
+    {
+      "id": "drag",
+      "title": "Air drag",
+      "area": "Physics",
+      "summary": "Drag pushes against the motion, growing with air density and with speed squared. Thinner air higher up means less drag.",
+      "prereqs": ["vectors"],
+      "usedIn": [
+        {
+          "projectId": "p3-rocket-orbit",
+          "stages": ["5"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "control",
+      "title": "Feedback control (PD)",
+      "area": "Physics",
+      "summary": "A controller looks at the error and how fast it is changing, and pushes to shrink both.",
+      "prereqs": ["kinematics"],
+      "usedIn": [
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["5", "6"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "reinforcement-learning",
+      "title": "Reinforcement learning",
+      "area": "Computing",
+      "summary": "An agent tries actions, gets rewards, and slowly learns a policy that earns more reward.",
+      "prereqs": ["optimization", "control"],
+      "usedIn": [
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["7", "8", "9", "10"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "coulomb",
+      "title": "Electric field and Coulomb's law",
+      "area": "Physics",
+      "summary": "A charge pushes other charges with a strength k q over r squared: away from positive charges, towards negative ones.",
+      "prereqs": ["vectors"],
+      "usedIn": [
+        {
+          "projectId": "p5-em-field",
+          "stages": ["4"]
+        }
+      ],
+      "lessons": ["p5-field-arrows"],
+      "lab": ["efield"]
+    },
+    {
+      "id": "superposition",
+      "title": "Superposition",
+      "area": "Physics",
+      "summary": "With several sources, add each one's arrow. Fields from charges simply add as vectors.",
+      "prereqs": ["coulomb"],
+      "usedIn": [
+        {
+          "projectId": "p5-em-field",
+          "stages": ["4", "5"]
+        }
+      ],
+      "lessons": ["p5-field-arrows"],
+      "lab": ["efield"]
+    },
+    {
+      "id": "light-bending",
+      "title": "Light near a black hole",
+      "area": "Physics",
+      "summary": "Near a non-spinning black hole, light follows d²u/dφ² = −u + 3u² and bends. Below b = 3√3 it falls in.",
+      "speech": "Near a non-spinning black hole, light follows one orbit equation and bends. Below an impact parameter of three times the square root of three, it falls in.",
+      "prereqs": ["odes", "orbits"],
+      "usedIn": [
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["2", "3", "4", "6"]
+        }
+      ],
+      "lessons": ["p2-bend-shadow"],
+      "lab": ["photon-fan"]
+    },
+    {
+      "id": "ray-tracing",
+      "title": "Ray tracing",
+      "area": "Computing",
+      "summary": "To make a picture, follow light backwards from each pixel and find where it came from.",
+      "prereqs": ["vectors", "trigonometry"],
+      "usedIn": [
+        {
+          "projectId": "p2-black-hole",
+          "stages": ["5", "6", "7", "8", "10"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "heat-diffusion",
+      "title": "Heat diffusion",
+      "area": "Physics",
+      "summary": "Heat flows from hot to cold and smooths out bumps. The heat equation says how fast.",
+      "prereqs": ["pdes"],
+      "usedIn": [
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["3", "5", "8", "11"]
+        }
+      ],
+      "lessons": ["p7-finite-difference"],
+      "lab": ["heat-wave"]
+    },
+    {
+      "id": "waves",
+      "title": "Waves",
+      "area": "Physics",
+      "summary": "A wave travels and bounces. On a grid, it stays stable only while c dt over dx is at most 1.",
+      "prereqs": ["pdes"],
+      "usedIn": [
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["6", "9"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["heat-wave"]
+    },
+    {
+      "id": "incompressible",
+      "title": "Incompressible flow and divergence",
+      "area": "Physics",
+      "summary": "Water and air are hard to squeeze, so their velocity has zero divergence. Projection enforces that.",
+      "prereqs": ["finite-differences", "vectors"],
+      "usedIn": [
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["2", "5", "9", "11"]
+        }
+      ],
+      "lessons": ["p6-divergence"],
+      "lab": ["fluid"]
+    },
+    {
+      "id": "advection",
+      "title": "Advection",
+      "area": "Physics",
+      "summary": "Advection carries things along with the flow. Semi-Lagrangian advection looks backwards to where each value came from.",
+      "prereqs": ["vectors"],
+      "usedIn": [
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["2", "4"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["fluid"]
+    },
+    {
+      "id": "viscosity",
+      "title": "Viscosity",
+      "area": "Physics",
+      "summary": "Viscosity is a fluid's internal friction. It smooths the velocity, like diffusion smooths heat.",
+      "prereqs": ["heat-diffusion"],
+      "usedIn": [
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["6", "7"]
+        }
+      ],
+      "lessons": [],
+      "lab": ["fluid"]
+    },
+    {
+      "id": "reflectance",
+      "title": "Reflectance and NDVI",
+      "area": "Physics",
+      "summary": "Surfaces reflect different fractions of each colour of light. Comparing near-infrared with red gives NDVI, a measure of plant health.",
+      "prereqs": ["functions-graphs"],
+      "usedIn": [
+        {
+          "projectId": "p8-earth-obs",
+          "stages": ["1", "4", "5", "6", "7"]
+        }
+      ],
+      "lessons": ["p8-ndvi-light"],
+      "lab": ["ndvi"]
+    },
+    {
+      "id": "coordinates",
+      "title": "Coordinate systems",
+      "area": "Mathematics",
+      "summary": "The same place has different numbers in degrees, as latitude and longitude, and in metres, as UTM.",
+      "prereqs": ["trigonometry"],
+      "usedIn": [
+        {
+          "projectId": "p8-earth-obs",
+          "stages": ["2", "3"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "neural-networks",
+      "title": "Neural networks",
+      "area": "Computing",
+      "summary": "A neural network is a function with many adjustable numbers, tuned on examples until it predicts well.",
+      "prereqs": ["optimization"],
+      "usedIn": [
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["12", "13", "14"]
+        },
+        {
+          "projectId": "p4-ai-pilot",
+          "stages": ["9"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    },
+    {
+      "id": "parallel",
+      "title": "Parallel computing",
+      "area": "Computing",
+      "summary": "Split the work across cores. It only speeds things up when threads never write the same data at once.",
+      "prereqs": ["grids-indexing"],
+      "usedIn": [
+        {
+          "projectId": "p6-fluid-cpp",
+          "stages": ["8", "12"]
+        },
+        {
+          "projectId": "p7-julia-pde",
+          "stages": ["10"]
+        }
+      ],
+      "lessons": [],
+      "lab": []
+    }
+  ]
+}
