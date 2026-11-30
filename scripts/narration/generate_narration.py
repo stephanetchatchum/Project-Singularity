@@ -103,7 +103,11 @@ def main() -> int:
     ap.add_argument("--voice", default="af_heart")
     args = ap.parse_args()
 
-    if args.target.startswith("spec:"):
+    if args.target == "lab":
+        lab = json.loads((ROOT / "src" / "content" / "lab.json").read_text(encoding="utf-8"))
+        lines = [(e["id"], e["intro"]) for e in lab["experiments"]]
+        folder = "lab"
+    elif args.target.startswith("spec:"):
         pid = args.target[5:]
         spec = json.loads((SPEC_DIR / f"{pid}.json").read_text(encoding="utf-8"))
         lines = list(spec["speech"].items())
