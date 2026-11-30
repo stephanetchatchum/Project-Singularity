@@ -7,6 +7,7 @@ import {
   Sigma,
   LineChart,
   Cpu,
+  RotateCw,
   type LucideIcon,
 } from "lucide-react";
 import { MiniPlayer } from "../components/MiniPlayer";
@@ -25,6 +26,7 @@ const NAV: NavItem[] = [
   { to: "/projects", label: "Projects", icon: Library },
   { to: "/studio", label: "Studio", icon: Headphones },
   { to: "/lab", label: "Lab", icon: FlaskConical },
+  { to: "/review", label: "Review", icon: RotateCw },
   { to: "/knowledge", label: "Knowledge", icon: Sigma },
   { to: "/progress", label: "Progress", icon: LineChart },
 ];
