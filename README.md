@@ -55,7 +55,7 @@ scripts/
 - [x] M0 Shell: navigation, design system, local data, offline install, voice check
 - [x] M1 One complete audio-visual lesson
 - [x] M2 Project Library with verbatim specs
-- [ ] M3 Dashboard, progress with evidence, notes, backups
+- [ ] M3 Dashboard, progress with evidence, notes, backups (in review)
 - [ ] M4 Experiment Lab
 - [ ] M5 Exercises and spaced review
 - [ ] M6 Knowledge Library
@@ -65,6 +65,12 @@ scripts/
 
 - 2026-11-24: at Stephane's request, all progress was reset to zero (P1 and P5 included).
   The System page has a **Reset everything** button for future resets.
+
+## Learning order
+
+Projects are shown easiest first (requested 2026-11-30): P1 → P8 → P5 → P2 → P3 → P4 → P7 → P6.
+The original project numbers stay as labels. P2 stays before P3 because the P3 spec reuses
+step_RK4 from the black hole project.
 
 ## Rules this codebase follows
 
