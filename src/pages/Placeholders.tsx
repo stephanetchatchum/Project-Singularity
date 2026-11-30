@@ -1,14 +1,5 @@
 import { EmptyState } from "../components/EmptyState";
 
-export function Lab() {
-  return (
-    <EmptyState eyebrow="Experiment lab" title="Change a number. See what happens." milestone="M4">
-      Validated simulations with sliders: Euler against RK4, orbits, and a fan of light rays around
-      a black hole.
-    </EmptyState>
-  );
-}
-
 export function Knowledge() {
   return (
     <EmptyState

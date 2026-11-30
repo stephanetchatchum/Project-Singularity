@@ -1,0 +1,121 @@
+{
+  "experiments": [
+    {
+      "id": "integrators",
+      "title": "Euler against RK4",
+      "projectId": "p1-slingshot",
+      "kind": "validated",
+      "note": "A spring, x'' = −x, solved two ways and compared with the exact answer x = cos t. Checked: RK4's error falls about 16 times when the step halves.",
+      "intro": "This is a spring. The exact answer is a perfect wave. Euler's method and RK4 both try to follow it. Drag the time step bigger, and watch Euler spiral away while RK4 stays on the wave.",
+      "tryThis": [
+        "Set the step to 0.3. Which method gains energy?",
+        "Halve the step. How much smaller does each error get?",
+        "Find the biggest step where RK4 still looks perfect."
+      ]
+    },
+    {
+      "id": "orbits",
+      "title": "Orbits and launch speed",
+      "projectId": "p1-slingshot",
+      "kind": "validated",
+      "note": "One body around a central mass, solved with RK4. Checked: the P1 Stage 1 orbit (r = 5, speed 0.447) keeps its distance within 0.001 for a full orbit.",
+      "intro": "A small body is launched sideways. Too slow, and it falls into the centre. At exactly the circular speed, it goes round in a perfect circle. Faster, and the orbit stretches into an ellipse. Drag the launch speed and watch the energy stay constant.",
+      "tryThis": [
+        "Find the speed that gives a circle. Compare with the square root of mu over r.",
+        "Push the speed past the square root of two times the circular speed. What happens?",
+        "Change mu. How must the speed change to keep a circle?"
+      ]
+    },
+    {
+      "id": "ndvi",
+      "title": "NDVI: how green is it?",
+      "projectId": "p8-earth-obs",
+      "kind": "validated",
+      "note": "NDVI = (NIR − Red) / (NIR + Red). Checked against P8 hand-checks: 0.5 and 0.1 give 0.667; water comes out negative.",
+      "intro": "Healthy plants reflect a lot of near-infrared light, and absorb red light. NDVI compares the two. Drag the sliders, and see where water, bare soil and forest land on the scale.",
+      "tryThis": [
+        "Set near-infrared to 0.5 and red to 0.1. Do you get 0.667?",
+        "Make red bigger than near-infrared. What kind of surface is that?",
+        "Set both to zero. Why must the app refuse to give a number?"
+      ]
+    },
+    {
+      "id": "efield",
+      "title": "Electric field of two charges",
+      "projectId": "p5-em-field",
+      "kind": "validated",
+      "note": "Coulomb's law with k = 1, added as vectors (superposition), as in the P5 cheat sheet. Checked: halving the distance makes the field four times stronger.",
+      "intro": "Each charge pushes a tiny positive test charge, away from plus and towards minus. The arrows add up, point by point. Change the charges, and watch the field lines bend from one charge to the other.",
+      "tryThis": [
+        "Make one charge negative. Where do the lines start and end?",
+        "Make both charges equal and positive. Where is the field zero?",
+        "Drag the gap smaller. What happens to the lines in between?"
+      ]
+    },
+    {
+      "id": "photon-fan",
+      "title": "Light bending near a black hole",
+      "projectId": "p2-black-hole",
+      "kind": "validated",
+      "note": "d²u/dφ² = −u + 3u², solved with RK4 (G = c = M = 1). Checked against the P2 spec: b = 100 bends by about 0.041; b = 5.0 falls in; b = 5.3 bends more than 3 radians.",
+      "intro": "Each line is a ray of light, starting far away on the right. Rays that pass close to the black hole bend. Below the critical value of b, about five point two, they never escape. Switch the bending off, and every ray goes straight.",
+      "tryThis": [
+        "Narrow the fan to between 5.1 and 5.3. Which rays loop around?",
+        "Switch the bend off. What changes, and what doesn't?",
+        "Find the smallest b that still escapes. Compare with three times the square root of three."
+      ]
+    },
+    {
+      "id": "rocket-equation",
+      "title": "The rocket equation and staging",
+      "projectId": "p3-rocket-orbit",
+      "kind": "validated",
+      "note": "delta_v = ve × ln(m0 / m1). Checked against P3 hand-check 3: ve = 3,000 m/s and a mass ratio of 10 give 6,908 m/s, less than the 7,788 m/s orbit speed.",
+      "intro": "A rocket gains speed by throwing mass out the back. The rocket equation says how much. With one stage, even a mass ratio of ten falls short of orbit speed. Add a second stage, and drop the empty tank.",
+      "tryThis": [
+        "One stage, ratio 10: how far short of 7,788 metres per second are you?",
+        "Switch to two stages. How much less fuel do you need?",
+        "Raise the exhaust speed. Which helps more: exhaust speed or mass ratio?"
+      ]
+    },
+    {
+      "id": "landing",
+      "title": "The suicide burn",
+      "projectId": "p4-ai-pilot",
+      "kind": "validated",
+      "note": "A rocket dropped from rest falls, then brakes at full thrust. Checked: free fall from 1,000 m gives 140.07 m/s; burning at h0 ÷ (T/W) lands with almost zero speed. This lab shows the physics behind open question ISSUE-P4-01; the spec itself is unchanged.",
+      "intro": "The rocket falls freely, then the engine fires at full thrust. Fire too early, and it stops in mid-air. Fire too late, and it hits the ground hard. Drag the burn height until the speed reaches zero exactly at the ground.",
+      "tryThis": [
+        "From 1,000 metres with thrust-to-weight 3, burn at 500 metres. What happens?",
+        "Find the burn height that lands softly. Compare with 1,000 divided by 3.",
+        "Raise thrust-to-weight. Does the burn start higher or lower?"
+      ]
+    },
+    {
+      "id": "heat-wave",
+      "title": "Heat spreading, waves bouncing",
+      "projectId": "p7-julia-pde",
+      "kind": "validated",
+      "note": "Explicit finite differences on [0, 1], ends held at zero (P7). Checked: the heat peak at t = 1 with α = 0.1 is 0.373 within 0.5%; the wave returns to its start after one period.",
+      "intro": "The line is a metal rod, hot in the middle, cold at the ends. Heat spreads and the peak sinks, exactly as the formula says. Now push the time step past its stability limit, and watch the solver explode.",
+      "tryThis": [
+        "Run heat to t = 1. Does the peak reach 0.373?",
+        "Set the time step just above the stability limit. What do you see?",
+        "Switch to the wave. Set c times dt over dx above one."
+      ]
+    },
+    {
+      "id": "fluid",
+      "title": "Rising smoke",
+      "projectId": "p6-fluid-cpp",
+      "kind": "illustrative",
+      "note": "The same four jobs as P6: forces, advection, diffusion, projection (Stam's stable fluids). Illustrative only: this simple collocated grid cannot push the divergence much below 0.1, and the Gauss–Seidel pressure solver converges slowly (try the iterations slider). Your P6 solver must reach the spec's 1e-4.",
+      "intro": "Warm smoke rises from the bottom. Each step, the solver pushes the smoke up, carries it along the flow, smooths it with viscosity, and then removes any squeezing, so the air stays incompressible. Click to move the obstacle.",
+      "tryThis": [
+        "Raise the viscosity. Does the smoke swirl less?",
+        "Lower the pressure iterations to 2. What happens to the divergence?",
+        "Click to put the obstacle right above the source."
+      ]
+    }
+  ]
+}

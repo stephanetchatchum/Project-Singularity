@@ -896,3 +896,68 @@ button.danger:hover {
 label.button {
   cursor: pointer;
 }
+
+/* Lab */
+.lab-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.lab-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.15s;
+}
+.lab-card:hover {
+  border-color: var(--line-strong);
+}
+.lab-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.pixelated {
+  image-rendering: pixelated;
+  margin: 0 auto;
+  cursor: crosshair;
+}
+.lab-stage {
+  padding: 12px;
+}
+.lab-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  font-size: 13px;
+}
+.lab-slider input {
+  grid-column: 1 / -1;
+  accent-color: var(--signal);
+}
+.lab-slider label {
+  color: var(--ink-2);
+}
+.readout-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.badge-illustrative {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--explain);
+  background: var(--explain-dim);
+  border-radius: 999px;
+  padding: 4px 11px;
+  cursor: help;
+}
