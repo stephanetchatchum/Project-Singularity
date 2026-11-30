@@ -961,3 +961,6 @@ label.button {
   padding: 4px 11px;
   cursor: help;
 }
+.lesson-row.is-next {
+  border-color: rgba(95, 227, 196, 0.35);
+}
