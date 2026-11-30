@@ -1,7 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router-dom";
 import { db } from "../data/db";
-import { PROJECTS } from "../data/projects";
+import { PROJECTS_BY_LEVEL } from "../data/projects";
 import { StatusChip } from "../components/StatusChip";
 
 /** Project library. Stage roadmaps (verbatim from the specs) arrive in M2. */
@@ -18,21 +18,27 @@ export function Projects() {
     <div className="stack">
       <header className="stack-sm">
         <span className="eyebrow">Project library</span>
-        <h1>Eight builds, one path.</h1>
+        <h1>Eight builds, easiest first.</h1>
       </header>
       <ol className="project-list">
-        {PROJECTS.map((p) => {
+        {PROJECTS_BY_LEVEL.map((p) => {
           const s = byId.get(p.id);
           return (
             <li key={p.id} className="panel project-row linked">
-              <span className="project-num mono">{String(p.number).padStart(2, "0")}</span>
+              <span className="project-num mono" title={`Level ${p.level}`}>
+                {String(p.level).padStart(2, "0")}
+              </span>
               <div className="stack-xs">
                 <h3>
                   <Link to={`/projects/${p.id}`} className="stretched">
                     {p.title}
                   </Link>
                 </h3>
+                <span className="eyebrow">
+                  Level {p.level} · Project {p.number}
+                </span>
                 <p className="muted small">{p.goal}</p>
+                <p className="small level-why">{p.levelWhy}</p>
                 {s?.note && <p className="small note">{s.note}</p>}
                 <div className="tags">
                   {p.technologies.map((t) => (

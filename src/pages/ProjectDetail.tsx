@@ -44,13 +44,16 @@ export function ProjectDetail() {
 
       <header className="stack-sm">
         <span className="eyebrow">
-          Project {meta.number} · {meta.stageCount} {meta.stageUnit}s
+          Level {meta.level} of 8 · Project {meta.number} · {meta.stageCount} {meta.stageUnit}s
         </span>
         <div className="row-between wrap">
           <h1>{meta.title}</h1>
           {state && <StatusChip status={state.status} source={state.statusSource} />}
         </div>
         <p className="muted">{meta.goal}</p>
+        <p className="small level-why">
+          Why level {meta.level}: {meta.levelWhy}
+        </p>
         <div className="row">
           {spec.speech.overview && (
             <ListenButton

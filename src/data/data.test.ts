@@ -1,9 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { AcademyDB, resetAll } from "./db";
-import { PROJECTS } from "./projects";
+import { PROJECTS, PROJECTS_BY_LEVEL } from "./projects";
 import { SPEC_ISSUES } from "./specIssues";
 
 describe("project catalogue", () => {
+  it("orders projects by difficulty, levels 1 to 8, each used once", () => {
+    expect(PROJECTS_BY_LEVEL.map((p) => p.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(PROJECTS_BY_LEVEL.map((p) => p.number)).toEqual([1, 8, 5, 2, 3, 4, 7, 6]);
+  });
+
+  it("keeps P2 before P3, because the P3 spec reuses step_RK4 from the black hole project", () => {
+    const level = (id: string) => PROJECTS.find((p) => p.id === id)!.level;
+    expect(level("p2-black-hole")).toBeLessThan(level("p3-rocket-orbit"));
+    expect(level("p3-rocket-orbit")).toBeLessThan(level("p4-ai-pilot")); // P4 Stage 13 links to P3
+  });
+
   it("has exactly eight projects numbered 1 to 8", () => {
     expect(PROJECTS.map((p) => p.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
