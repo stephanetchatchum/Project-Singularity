@@ -16,6 +16,16 @@ export interface SpecIssue {
 
 export const SPEC_ISSUES: readonly SpecIssue[] = [
   {
+    id: "ISSUE-P1-01",
+    projectId: "p1-slingshot",
+    location: "P1 · Stage 1 Done when",
+    summary:
+      "With speed exactly 0.447 the orbit is slightly oval: the distance drifts by about 0.0095, not under 0.001. The exact circular speed √0.2 = 0.44721… keeps it at 5.",
+    status: "open",
+    stages: ["1"],
+    sections: [],
+  },
+  {
     id: "ISSUE-P5-01",
     projectId: "p3-rocket-orbit",
     location: "P5 · Hand-check 5",

@@ -373,3 +373,144 @@
     align-items: flex-start;
   }
 }
+
+/* ---------- Build session: one step at a time ---------- */
+.build {
+  max-width: 760px;
+}
+.button.small {
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.build-card {
+  border-color: rgba(95, 227, 196, 0.22);
+}
+.build-title {
+  font-size: 28px;
+  margin: 0;
+}
+.build-task {
+  font-size: 18px;
+  line-height: 1.55;
+  margin: 0;
+}
+.step-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.step-dot.done {
+  background: var(--done);
+  border-color: var(--done);
+}
+.step-dot.here {
+  border-color: var(--signal);
+  box-shadow: 0 0 0 4px var(--signal-dim);
+}
+.command-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-0);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 8px 8px 8px 14px;
+}
+.command-line code {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  overflow-x: auto;
+  white-space: pre;
+}
+.see-box {
+  border-left: 3px solid var(--done);
+  background: rgba(127, 216, 143, 0.07);
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+}
+.see-box p {
+  margin: 4px 0 0;
+}
+.hint-btn {
+  align-self: flex-start;
+  color: var(--explain);
+}
+.done-btn {
+  align-self: flex-start;
+  cursor: pointer;
+}
+.cheer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--done);
+  font-weight: 600;
+  margin: 0;
+  animation: cheer-in 0.4s ease-out;
+}
+@keyframes cheer-in {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+.timer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  border: 1px solid var(--line-strong);
+}
+.timer-chip.break {
+  background: var(--explain-dim);
+  border-color: var(--explain);
+  color: var(--explain);
+}
+.plan-card {
+  border-color: var(--explain);
+}
+.plan-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.build-map ol {
+  padding-left: 18px;
+  margin-top: 8px;
+}
+.next-hero {
+  border-color: rgba(95, 227, 196, 0.35);
+  padding: 28px;
+}
+.next-hero h2 {
+  font-size: 26px;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cheer {
+    animation: none;
+  }
+}
+.reveal-btn {
+  align-self: flex-start;
+}
+.build-map ol {
+  list-style: none;
+  padding-left: 0;
+}

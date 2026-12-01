@@ -14,6 +14,18 @@ themselves still use their original project numbers.
 
 ---
 
+## ISSUE-P1-01 · Stage 1 orbit speed is rounded too far for its tolerance
+
+- **Spec:** P1, Build stages, Stage 1, Done when
+- **Original text:** "a probe at (5, 0, 0) with speed 0.447 along y keeps its distance from the sun at 5 (within 0.001) for one full orbit of 70 time units."
+- **Observation:**
+  - Circular speed at radius 5 is √(1 × 1 ÷ 5) = √0.2 = 0.4472136.
+  - 0.447 is 0.05% slow, so the orbit is a slight ellipse. Its closest point is about 4.9905.
+  - RK4 with dt = 0.01 for 7,000 steps: largest |distance − 5| is 0.00954 with v = 0.447, and about 1e-13 with v = √0.2.
+- **Possible wording (not applied):** "with speed √0.2 ≈ 0.44721 along y" (or keep 0.447 and loosen the tolerance to 0.01).
+- **Affects:** Stage 1 Done when only. The starting-numbers table's 0.447 is fine as a rounded label.
+- **Status:** open
+
 ## ISSUE-P5-01 · Hand-check 5 mixes two orbit speeds
 
 - **Spec:** P5, Hand-checks, item 5
