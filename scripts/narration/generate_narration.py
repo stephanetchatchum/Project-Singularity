@@ -56,7 +56,7 @@ RULES = json.loads((ROOT / "src" / "content" / "pronunciation.json").read_text(e
 
 def step_speech(step: dict) -> str:
     """Same text as stepSpeech() in src/build/guide.ts, so the clip matches."""
-    parts = [step["title"] + ".", step["task"]]
+    parts = [step["title"] + ".", step["task"], *step.get("list", [])]
     if step.get("see") and not step.get("reveal"):
         parts.append(f"You should see: {step['see']}")
     return " ".join(parts)
@@ -124,7 +124,8 @@ def main() -> int:
     elif args.target.startswith("build:"):
         pid = args.target[6:]
         guide = json.loads((ROOT / "src" / "content" / "build" / f"{pid}.json").read_text(encoding="utf-8"))
-        steps = [("0", st) for st in guide["setup"]]
+        first = "pc" if pid == "computer" else "0"
+        steps = [(first, st) for st in guide["setup"]]
         steps += [(sid, st) for sid, lst in guide["stages"].items() for st in lst]
         lines = [(f"{sid}.{st['id']}", step_speech(st)) for sid, st in steps]
         folder = f"build-{pid}"
