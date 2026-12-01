@@ -4,17 +4,24 @@
     {
       "id": "folder",
       "title": "Make the project folder",
-      "task": "Open Git Bash and paste these two lines.",
-      "commands": ["mkdir -p ~/projects/slingshot", "cd ~/projects/slingshot"],
+      "task": "Paste these two lines into Git Bash.",
+      "commands": [
+        "mkdir -p ~/projects/slingshot",
+        "cd ~/projects/slingshot"
+      ],
       "see": "The prompt ends with ~/projects/slingshot.",
-      "hints": ["Right-click in Git Bash to paste. Ctrl+V does not always work there."],
+      "tips": [
+        "Right-click in Git Bash to paste. Ctrl+V does not always work there."
+      ],
       "minutes": 2
     },
     {
       "id": "git",
       "title": "Start Git",
       "task": "Turn the folder into a Git repository.",
-      "commands": ["git init -b main"],
+      "commands": [
+        "git init -b main"
+      ],
       "see": "Initialized empty Git repository.",
       "minutes": 1
     },
@@ -27,45 +34,54 @@
         "source .venv/Scripts/activate",
         "printf \".venv/\\n__pycache__/\\n\" > .gitignore"
       ],
-      "see": "(.venv) at the start of the prompt.",
-      "hints": [
-        "If python is not found, finish “Set up your computer” first.",
-        "Each new Git Bash window needs the activate line again. (.venv) tells you it is on."
-      ],
-      "why": "The environment keeps this project's packages separate from every other project.",
-      "minutes": 3,
       "unix": [
         "python3 -m venv .venv",
         "source .venv/bin/activate",
         "printf \".venv/\\n__pycache__/\\n\" > .gitignore"
-      ]
+      ],
+      "see": "(.venv) at the start of the prompt.",
+      "tips": [
+        "If python is not found, finish Set up your computer first.",
+        "Every new Git Bash window needs the activate line again. (.venv) tells you it is on."
+      ],
+      "minutes": 3
     },
     {
       "id": "install",
       "title": "Install NumPy and pytest",
-      "task": "Install the two tools Stage 1 needs. Ursina comes later, at Stage 6.",
-      "commands": ["pip install numpy pytest", "pip freeze > requirements.txt"],
+      "task": "Install the two tools Stages 1 to 5 need, and record them. Ursina comes at Stage 6.",
+      "commands": [
+        "pip install numpy pytest",
+        "pip freeze > requirements.txt"
+      ],
       "see": "Successfully installed … numpy … pytest.",
       "minutes": 2
     },
     {
       "id": "files",
       "title": "Make the two files",
-      "task": "Create physics.py for the maths and test_physics.py for the checks, then open the folder in VS Code.",
-      "commands": ["touch physics.py test_physics.py", "code ."],
+      "task": "physics.py holds the maths and never draws anything. test_physics.py holds the checks. Create both and open the folder in VS Code.",
+      "commands": [
+        "touch physics.py test_physics.py",
+        "code ."
+      ],
       "see": "VS Code opens with both files in the sidebar.",
-      "why": "physics.py never draws anything. That keeps it easy to test.",
       "minutes": 1
     },
     {
       "id": "smoke",
       "title": "Prove pytest runs",
-      "task": "In test_physics.py write one test function whose only line asserts that 1 + 1 equals 2. Then run pytest.",
-      "commands": ["pytest"],
+      "task": "In test_physics.py write one test function whose only line is assert 1 + 1 == 2. Run pytest.",
+      "commands": [
+        "pytest"
+      ],
+      "pytest": 1,
       "see": "1 passed.",
-      "hints": [
+      "rungs": [
+        "How does pytest know which functions are tests?",
         "pytest runs every function whose name starts with test_.",
-        "The function needs no arguments. Its body is a single assert."
+        "One function, no arguments, its body is the assert line.",
+        "def test_smoke():\n    assert 1 + 1 == 2"
       ],
       "minutes": 3
     },
@@ -73,156 +89,491 @@
       "id": "commit",
       "title": "First commit",
       "task": "Save the empty project in Git.",
-      "commands": ["git add .", "git commit -m \"Set up project\""],
-      "see": "files changed, with .venv not among them.",
+      "commands": [
+        "git add .",
+        "git commit -m \"Set up project\""
+      ],
+      "see": "files changed, and .venv is not among them.",
       "minutes": 1
     },
     {
       "id": "github",
       "title": "Put it on GitHub",
       "task": "On github.com make a new empty repository called slingshot (no README). Copy its URL, then push.",
-      "commands": ["git remote add origin <paste the URL>", "git push -u origin main"],
-      "see": "The files appear on the GitHub page after a refresh.",
+      "commands": [
+        "git remote add origin <paste the URL>",
+        "git push -u origin main"
+      ],
+      "see": "Your files appear on the GitHub page after a refresh.",
       "minutes": 4
     }
   ],
   "stages": {
-    "1": [
-      {
-        "id": "paper",
-        "title": "Do the hand-check on paper",
-        "task": "Sun: mass 1 at the origin. Probe at (5, 0, 0). Work out the pull size, G × mass ÷ distance², and which way it points. Write the answer as three numbers.",
-        "see": "(−0.04, 0, 0): size 0.04, pointing back toward the sun along −x.",
-        "hints": [
-          "Distance is 5, so distance² is 25.",
-          "Toward the sun from (5, 0, 0) means the −x direction."
+    "1": {
+      "experiment": {
+        "dial": "The distance r from the sun.",
+        "setup": "Make a tiny script pull_table.py that prints the pull 1 ÷ r² for r = 1, 2, 5 and 10. Six lines at most.",
+        "commands": [
+          "python pull_table.py"
         ],
-        "minutes": 3,
-        "reveal": true
+        "predict": "Before you run it: what is the pull at r = 10?",
+        "answer": {
+          "label": "Pull at r = 10",
+          "value": 0.01,
+          "tol": 0.0005
+        },
+        "meaning": "Twice as far, four times weaker: 0.04 at r = 5 becomes 0.01 at r = 10. That is the 'squared' in distance squared.",
+        "tries": [
+          "Add r = 0.5. Why does the number jump?",
+          "Double the sun's mass. Which numbers double?"
+        ]
       },
-      {
-        "id": "accel",
-        "title": "Write the acceleration function",
-        "task": "In physics.py write acceleration(pos, bodies). pos is a NumPy array of 3 numbers. bodies is a list of (position, mass) pairs. Return the total pull as 3 numbers.",
-        "see": "No output yet. The next step tests it.",
-        "hints": [
-          "For one body: the arrow from the probe to the body is body_position − pos.",
-          "Its length d is np.linalg.norm of that arrow. Pull size is G·m/d², along the arrow divided by d. Together: G·m·arrow/d³.",
-          "Start a total at np.zeros(3), add each body's pull in a loop, return the total. Set G = 1 at the top of the file."
+      "steps": [
+        {
+          "id": "paper",
+          "title": "Paper: the sun's pull",
+          "task": "Sun: mass 1 at the origin, G = 1. Probe at (5, 0, 0). On paper, work out the pull size, G × mass ÷ distance², and which way it points.",
+          "expect": {
+            "label": "Size of the pull",
+            "value": 0.04,
+            "tol": 0.0005
+          },
+          "reveal": true,
+          "see": "0.04, pointing back toward the sun along −x: the vector (−0.04, 0, 0).",
+          "rungs": [
+            "How far is the probe from the sun?",
+            "Pull equals G times mass divided by distance squared.",
+            "Distance 5, so distance squared is 25. One divided by 25."
+          ],
+          "minutes": 3
+        },
+        {
+          "id": "test-accel",
+          "red": true,
+          "title": "Test the pull before the code",
+          "task": "In test_physics.py, write test_sun_pull: call acceleration for a probe at (5, 0, 0) with only the sun, and assert it matches your paper vector. Run pytest. It must fail, because acceleration does not exist yet.",
+          "commands": [
+            "pytest"
+          ],
+          "see": "1 failed (ImportError or NameError) and 1 passed. Red is correct here.",
+          "rungs": [
+            "What two things does acceleration need to know?",
+            "The probe's position, and a list of bodies, each a position and a mass.",
+            "Import acceleration from physics. Build the sun as (position, mass). Compare with np.allclose, not ==.",
+            "from physics import acceleration\nsun = (np.zeros(3), 1.0)\nassert np.allclose(acceleration(np.array([5.0, 0, 0]), [sun]), [-0.04, 0, 0])"
+          ],
+          "minutes": 5
+        },
+        {
+          "id": "accel",
+          "title": "Write acceleration(pos, bodies)",
+          "task": "In physics.py write the function your test calls. Return the total pull from every body as 3 numbers. Run pytest.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 2,
+          "see": "2 passed.",
+          "rungs": [
+            "From the probe, which way does the arrow to the sun point?",
+            "The arrow is body position minus probe position. Its pull is G times m times the arrow, divided by distance cubed.",
+            "Start a total at zero. For each body, work out its arrow and add its pull to the total. Return the total.",
+            "arrow = body_pos - pos\nd = np.linalg.norm(arrow)\ntotal += G * m * arrow / d**3"
+          ],
+          "why": "Every later stage, and the game, calls this one function.",
+          "minutes": 10
+        },
+        {
+          "id": "paper-speed",
+          "title": "Paper: circular speed at r = 5",
+          "task": "A circle needs speed squared ÷ r to equal the pull. Work out the speed that keeps the probe on a circle of radius 5.",
+          "expect": {
+            "label": "Circular speed",
+            "value": 0.44721,
+            "tol": 5e-06
+          },
+          "reveal": true,
+          "see": "√(1 ÷ 5) = √0.2 = 0.44721. The spec writes 0.447, which is rounded (open issue ISSUE-P1-01).",
+          "rungs": [
+            "Which two things must be equal for a circle?",
+            "v² ÷ r = G × M ÷ r². Multiply both sides by r.",
+            "v² = G × M ÷ r = 1 ÷ 5. Take the square root."
+          ],
+          "minutes": 3
+        },
+        {
+          "id": "test-orbit",
+          "red": true,
+          "title": "Test one full orbit, before RK4 exists",
+          "task": "Write test_circle: start at (5, 0, 0) with velocity (0, √0.2, 0), dt = 0.01, 7,000 steps (70 time units). Track the largest |distance − 5| and assert it is under 0.001. Run pytest; it fails because rk4_step does not exist yet.",
+          "commands": [
+            "pytest"
+          ],
+          "see": "1 failed, 2 passed.",
+          "rungs": [
+            "What does the state hold, and how many numbers is that?",
+            "Six numbers: position x, y, z then velocity x, y, z.",
+            "Loop 7,000 times: state = rk4_step(state, dt, bodies), then distance = norm of the first three numbers. Keep the largest change."
+          ],
+          "why": "With 0.447 instead of √0.2 the drift is about 0.0095, from the rounding, not from your code.",
+          "minutes": 6
+        },
+        {
+          "id": "rk4",
+          "title": "Write derivative and rk4_step",
+          "task": "derivative(state, bodies) returns velocity then acceleration as 6 numbers. rk4_step(state, dt, bodies) uses it four times. Run pytest.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 3,
+          "see": "3 passed.",
+          "rungs": [
+            "How did your 2D RK4 work? What changes when the state has 6 numbers instead of 4?",
+            "Nothing in the RK4 formula changes. k1 at the start, k2 and k3 at the half step, k4 at the end.",
+            "derivative: join state[3:] and acceleration(state[:3], bodies). rk4_step: four derivative calls, then the weighted average.",
+            "k1 = derivative(state, bodies)\nk2 = derivative(state + dt / 2 * k1, bodies)\nreturn state + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)"
+          ],
+          "minutes": 10
+        },
+        {
+          "id": "drift",
+          "title": "Read the drift",
+          "task": "Print the largest |distance − 5| from your orbit test (pytest -s shows prints). Type it here.",
+          "commands": [
+            "pytest -s"
+          ],
+          "expect": {
+            "label": "Largest drift",
+            "value": 0,
+            "tol": 1e-06
+          },
+          "see": "A tiny number, around 1e-13. Anything under 0.000001 means the integrator is right.",
+          "minutes": 3
+        }
+      ]
+    },
+    "2": {
+      "primer": {
+        "idea": "The cross product of two arrows gives a third arrow at right angles to both.",
+        "example": "x-arrow (1, 0, 0) cross y-arrow (0, 1, 0) gives the z-arrow (0, 0, 1). For an orbit, position cross velocity points along the axis the probe circles around.",
+        "question": {
+          "prompt": "If the probe orbits in a tilted plane, which way does position × velocity point?",
+          "options": [
+            "Along the velocity",
+            "At right angles to the orbit's plane",
+            "Toward the sun"
+          ],
+          "correct": 1,
+          "why": "The cross product is perpendicular to both arrows, and both lie in the orbit's plane."
+        }
+      },
+      "experiment": {
+        "dial": "The time step dt in your Stage 1 orbit test.",
+        "setup": "Run the circle with v = √0.2 for 70 time units, once with dt = 0.2 and once with dt = 0.1. Print the largest drift each time.",
+        "commands": [
+          "pytest -s"
         ],
-        "minutes": 10
+        "predict": "RK4 is fourth order. Halving dt makes the drift how many times smaller?",
+        "answer": {
+          "label": "Drift at dt 0.2 ÷ drift at dt 0.1",
+          "value": 16,
+          "tol": 1.5
+        },
+        "meaning": "2 to the power 4 is 16. Measured: about 1.7e-8 at dt 0.2 and 1.0e-9 at dt 0.1, a ratio near 16. That is what 'fourth order' means.",
+        "tries": [
+          "Try dt = 0.4. Does the ratio still hold?"
+        ]
       },
-      {
-        "id": "test-accel",
-        "title": "Test it against your paper",
-        "task": "In test_physics.py, import acceleration, call it for the probe at (5, 0, 0) with only the sun, and assert it matches your paper answer.",
-        "commands": ["pytest"],
-        "see": "2 passed.",
-        "hints": [
-          "Compare arrays with np.allclose(result, expected), not ==.",
-          "If it fails with +0.04, your arrow points the wrong way: subtract the other way round."
+      "steps": [
+        {
+          "id": "paper-speed",
+          "title": "Paper: a tilted start speed",
+          "task": "Keep the probe at (5, 0, 0). Velocity (0, 0.4, 0.2). Work out its speed. Is it still the circular speed?",
+          "expect": {
+            "label": "Speed",
+            "value": 0.4472,
+            "tol": 5e-05
+          },
+          "reveal": true,
+          "see": "√(0.4² + 0.2²) = √0.2 = 0.4472. Yes, the same circular speed, just tilted.",
+          "minutes": 3
+        },
+        {
+          "id": "paper-L",
+          "title": "Paper: angular momentum",
+          "task": "Work out position × velocity for (5, 0, 0) and (0, 0.4, 0.2). Type the three numbers, separated by commas.",
+          "expect": {
+            "label": "x, y, z",
+            "value": [
+              0,
+              -1,
+              2
+            ],
+            "tol": 0.0005
+          },
+          "reveal": true,
+          "see": "(0, −1, 2).",
+          "rungs": [
+            "Which numbers multiply for the x part?",
+            "x = y₁z₂ − z₁y₂, y = z₁x₂ − x₁z₂, z = x₁y₂ − y₁x₂.",
+            "x = 0·0.2 − 0·0.4. y = 0·0 − 5·0.2. z = 5·0.4 − 0·0."
+          ],
+          "minutes": 4
+        },
+        {
+          "id": "test-L",
+          "red": true,
+          "title": "Test angular_momentum first",
+          "task": "Write test_angular_momentum asserting your paper answer for that state. Run pytest; it fails.",
+          "commands": [
+            "pytest"
+          ],
+          "see": "1 failed, 3 passed.",
+          "minutes": 4
+        },
+        {
+          "id": "L",
+          "title": "Write angular_momentum(state)",
+          "task": "Return position × velocity. Run pytest.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 4,
+          "see": "4 passed.",
+          "rungs": [
+            "Is there a NumPy function for the cross product?",
+            "np.cross(a, b).",
+            "Split the state into position (first 3) and velocity (last 3), return their cross product."
+          ],
+          "minutes": 3
+        },
+        {
+          "id": "test-tilt",
+          "title": "Test that nothing changes",
+          "task": "Write test_tilted_orbit: run the tilted orbit for 70 time units. Assert the distance stays within 0.001 of 5, and each angular momentum number within 1e-6 of its start.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 5,
+          "see": "5 passed.",
+          "rungs": [
+            "What do you need to remember from the start?",
+            "The first angular momentum, L0. Compare each new one to it.",
+            "Track the largest |L − L0| over the run, like you tracked the distance."
+          ],
+          "minutes": 8
+        }
+      ]
+    },
+    "3": {
+      "primer": {
+        "idea": "Something moving on a circle has its position set by one angle.",
+        "example": "Radius 5, angle 0 is (5, 0). Angle 90° is (0, 5). In general (5 cos θ, 5 sin θ).",
+        "question": {
+          "prompt": "At angle 180°, where is the planet?",
+          "options": [
+            "(5, 0)",
+            "(0, −5)",
+            "(−5, 0)"
+          ],
+          "correct": 2,
+          "why": "cos 180° = −1 and sin 180° = 0."
+        }
+      },
+      "experiment": {
+        "dial": "The integrator in your Stage 2 tilted-orbit test.",
+        "setup": "Swap rk4_step for a one-line Euler step (state + dt × derivative) for one run, dt = 0.01, 70 time units. Print the largest distance drift.",
+        "commands": [
+          "pytest -s"
         ],
-        "minutes": 5
+        "predict": "RK4 drifted about 1e-13. Euler, same dt: what is the largest drift from r = 5?",
+        "answer": {
+          "label": "Euler drift",
+          "value": 0.056,
+          "tol": 0.0005
+        },
+        "meaning": "Measured 0.0559: Euler spirals outward by over 10 billion times RK4's drift. That is why the spec says RK4.",
+        "tries": [
+          "Halve dt with Euler. Does the drift halve or shrink 16 times?"
+        ]
       },
-      {
-        "id": "rk4",
-        "title": "Write one RK4 step for 6 numbers",
-        "task": "Write derivative(state, bodies), which returns velocity then acceleration as 6 numbers. Then write rk4_step(state, dt, bodies) using it.",
-        "see": "No output yet. The orbit test checks it.",
-        "hints": [
-          "state[:3] is position, state[3:] is velocity. np.concatenate joins two 3-arrays into 6.",
-          "It is the same RK4 you wrote in 2D: k1 at the start, k2 and k3 at the half step, k4 at the end.",
-          "new state = state + dt/6 × (k1 + 2·k2 + 2·k3 + k4). Each k is a 6-array, so this line is unchanged from 2D."
+      "steps": [
+        {
+          "id": "paper-angle",
+          "title": "Paper: where is the planet at t = 10?",
+          "task": "The planet's angle is (0.447 ÷ 5) × t. Work out the angle at t = 10, then its x and y on the circle of radius 5. Type x, y.",
+          "expect": {
+            "label": "x, y",
+            "value": [
+              3.131,
+              3.898
+            ],
+            "tol": 0.0005
+          },
+          "reveal": true,
+          "see": "Angle 0.894 radians. Position (3.131, 3.898, 0).",
+          "rungs": [
+            "Is your calculator in degrees or radians?",
+            "0.894 is in radians. x = 5 cos(0.894), y = 5 sin(0.894)."
+          ],
+          "minutes": 4
+        },
+        {
+          "id": "test-rails",
+          "red": true,
+          "title": "Test planet_position first",
+          "task": "Write test_planet_position: at t = 0 it is (5, 0, 0); at t = 10 it is your paper answer. Run pytest; it fails.",
+          "commands": [
+            "pytest"
+          ],
+          "see": "1 failed, 5 passed.",
+          "minutes": 4
+        },
+        {
+          "id": "rails",
+          "title": "Write planet_position(t)",
+          "task": "Return the planet's 3 numbers at time t. Run pytest.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 6,
+          "see": "6 passed.",
+          "minutes": 4
+        },
+        {
+          "id": "paper-pull",
+          "title": "Paper: the planet's pull",
+          "task": "Planet mass 0.05, probe held 0.5 away. Work out the pull size.",
+          "expect": {
+            "label": "Planet pull",
+            "value": 0.2,
+            "tol": 0.05
+          },
+          "reveal": true,
+          "see": "0.05 ÷ 0.25 = 0.2.",
+          "minutes": 2
+        },
+        {
+          "id": "test-pull",
+          "red": true,
+          "title": "Test the planet pull at t = 0",
+          "task": "Write test_planet_pull: probe at (5.5, 0, 0), only the planet in the body list, time 0. Assert the pull is (−0.2, 0, 0). Run pytest; it fails until bodies can move.",
+          "commands": [
+            "pytest"
+          ],
+          "see": "1 failed, 6 passed.",
+          "minutes": 4
+        },
+        {
+          "id": "time",
+          "title": "Let bodies move with time",
+          "task": "Change acceleration, derivative and rk4_step so each takes the time t, and each body gives its position at that time. Run pytest: every old test must still pass.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 7,
+          "see": "7 passed.",
+          "rungs": [
+            "Inside one RK4 step, at which times do you look at the planet?",
+            "k1 at t, k2 and k3 at t + dt/2, k4 at t + dt. Using t for all four is the spec's first trap.",
+            "A body becomes (position function, mass). The sun's function always returns zeros. Pass the right time into each derivative call.",
+            "k2 = derivative(state + dt / 2 * k1, t + dt / 2, bodies)"
+          ],
+          "minutes": 12
+        }
+      ]
+    },
+    "4": {
+      "experiment": {
+        "dial": "How far from the planet the probe is held, in your Stage 3 pull test.",
+        "setup": "Move the probe from 0.5 to 1.0 away from the planet and print the pull.",
+        "commands": [
+          "pytest -s"
         ],
-        "why": "RK4 looks four times inside each step, so a big step stays accurate.",
-        "minutes": 10
+        "predict": "At 1.0 away instead of 0.5, what is the planet's pull?",
+        "answer": {
+          "label": "Pull at 1.0",
+          "value": 0.05,
+          "tol": 0.0005
+        },
+        "meaning": "Twice as far, four times weaker: 0.2 becomes 0.05. Close passes matter far more than far ones."
       },
-      {
-        "id": "orbit",
-        "title": "Run one full orbit",
-        "task": "Write a test: start at (5, 0, 0) with velocity (0, 0.447, 0), dt = 0.01, 7,000 steps (70 time units). Track the largest |distance − 5|. Print it, then assert it is under 0.001.",
-        "commands": ["pytest -s"],
-        "see": "A printed number. Read the next hint before deciding anything.",
-        "hints": [
-          "Loop 7,000 times. After each step, distance = np.linalg.norm(state[:3]).",
-          "Expect about 0.0095 with 0.447. That is not your bug: 0.447 is slightly below the exact circular speed √0.2 = 0.44721…, so the orbit is a slight oval. This is open issue ISSUE-P1-01, waiting for your decision.",
-          "To prove your code is right, run the same test with np.sqrt(0.2). The drift should be tiny, around 1e-13."
-        ],
-        "minutes": 10
-      }
-    ],
-    "2": [
-      {
-        "id": "paper",
-        "title": "Pick a tilted start speed",
-        "task": "Keep the probe at (5, 0, 0). Choose a velocity with a y part and a z part whose squares add to 0.2, so the speed is still circular.",
-        "see": "For example (0, 0.4, 0.2): 0.16 + 0.04 = 0.2.",
-        "minutes": 3,
-        "reveal": true
-      },
-      {
-        "id": "angmom",
-        "title": "Write the angular momentum function",
-        "task": "Write angular_momentum(state): the cross product of position and velocity.",
-        "see": "For (5, 0, 0) and (0, 0.4, 0.2) it gives (0, −1, 2).",
-        "hints": [
-          "np.cross(a, b) does the cross product.",
-          "Check the example by hand first: x = 0·0.2 − 0·0.4, y = 0·0 − 5·0.2, z = 5·0.4 − 0·0."
-        ],
-        "minutes": 5,
-        "reveal": true
-      },
-      {
-        "id": "test",
-        "title": "Test that it never changes",
-        "task": "Run the tilted orbit for 70 time units. Assert the distance stays 5 and all three angular momentum numbers stay at their start values.",
-        "commands": ["pytest"],
-        "see": "All tests pass.",
-        "hints": [
-          "Track the largest change of each number, like you did for distance.",
-          "Use a small tolerance such as 1e-6. RK4 does not conserve it exactly, only very closely."
-        ],
-        "minutes": 10
-      }
-    ],
-    "3": [
-      {
-        "id": "paper",
-        "title": "Do the planet maths on paper",
-        "task": "The planet circles at radius 5 with angle = (0.447 ÷ 5) × t. Write its position at time t. Then work out the pull from mass 0.05 at distance 0.5.",
-        "see": "Position (5 cos θ, 5 sin θ, 0). Pull 0.05 ÷ 0.25 = 0.2.",
-        "minutes": 4,
-        "reveal": true
-      },
-      {
-        "id": "rails",
-        "title": "Write planet_position(t)",
-        "task": "Return the planet's 3 numbers at time t.",
-        "see": "planet_position(0) is (5, 0, 0).",
-        "minutes": 4
-      },
-      {
-        "id": "time",
-        "title": "Let bodies move with time",
-        "task": "Change derivative and rk4_step so they take the time t, and the bodies are worked out at that time.",
-        "see": "Your Stage 1 and 2 tests still pass.",
-        "hints": [
-          "A body can be (position function, mass), where the sun's function always returns zeros.",
-          "This is the first trap in the spec: k1 uses t, k2 and k3 use t + dt/2, k4 uses t + dt. Each must ask the planet where it is at that moment."
-        ],
-        "minutes": 12
-      },
-      {
-        "id": "test",
-        "title": "Test the planet pull",
-        "task": "Hold the probe still 0.5 from the planet at t = 0 and check the planet's pull alone is 0.2.",
-        "commands": ["pytest"],
-        "see": "All tests pass.",
-        "hints": [
-          "Pass a body list with only the planet in it, so the sun's pull is not mixed in."
-        ],
-        "minutes": 5
-      }
-    ]
+      "steps": [
+        {
+          "id": "paper-turn",
+          "title": "Paper: the turn angle",
+          "task": "Hand-check 2, first row: v = 0.4, closest distance r_p = 0.121, planet mass 0.05. Use sin(δ ÷ 2) = 1 ÷ (1 + r_p v² ÷ (G m)). Work out δ in degrees.",
+          "expect": {
+            "label": "Turn angle δ (degrees)",
+            "value": 92.3,
+            "tol": 0.5
+          },
+          "reveal": true,
+          "see": "r_p v² ÷ (G m) = 0.3872, so sin(δ/2) = 0.7209 and δ = 92.3°, about 92°.",
+          "rungs": [
+            "What is r_p × v² first?",
+            "0.121 × 0.16 = 0.01936, then divide by 0.05.",
+            "1 ÷ 1.3872, then arcsin, then double it."
+          ],
+          "minutes": 5
+        },
+        {
+          "id": "paper-aim",
+          "title": "Paper: where to aim",
+          "task": "To pass at r_p you must aim off-centre by b = r_p × √(1 + 2 G m ÷ (r_p v²)). Work out b for the same row.",
+          "expect": {
+            "label": "Aim offset b",
+            "value": 0.3004,
+            "tol": 5e-05
+          },
+          "reveal": true,
+          "see": "b = 0.3004. The planet's pull bends the path in, so you aim wider than r_p.",
+          "minutes": 4
+        },
+        {
+          "id": "test-flyby",
+          "red": true,
+          "title": "Test a flyby before writing it",
+          "task": "Write test_flyby_row1: sun off, planet fixed at the origin. Fire the probe from (−20, b, 0) at speed 0.4 along +x. Assert the speed out equals the speed in within 1%, and the turn angle is within 2° of 92. Run pytest; it fails.",
+          "commands": [
+            "pytest"
+          ],
+          "see": "1 failed, 7 passed.",
+          "rungs": [
+            "When do you stop the run?",
+            "Stop when the probe is back as far from the planet as it started, after the close pass.",
+            "Turn angle = arccos of (v_in · v_out) ÷ (|v_in| |v_out|), in degrees."
+          ],
+          "minutes": 6
+        },
+        {
+          "id": "flyby",
+          "title": "Write flyby(v, b)",
+          "task": "Return the speed in, speed out and turn angle. Use your rk4_step with only the fixed planet. Run pytest.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 8,
+          "see": "8 passed. My run gave 93.1° for row 1, inside the 2°.",
+          "rungs": [
+            "Which bodies are in the list for this test?",
+            "Only the planet, with a position function that always returns the origin.",
+            "Loop rk4_step; remember you passed close (distance under 0.5); stop when distance is back to the start distance; measure the angle."
+          ],
+          "minutes": 12
+        },
+        {
+          "id": "rows",
+          "title": "Run the other two rows",
+          "task": "Use v = 0.6 with r_p = 0.192, then r_p = 0.382. Work out each b, run flyby, and type the smaller angle (r_p = 0.382).",
+          "expect": {
+            "label": "Turn angle for r_p = 0.382",
+            "value": 31,
+            "tol": 2
+          },
+          "see": "About 50° and about 31°. Mine: 49.9° and 31.1°.",
+          "minutes": 8
+        }
+      ]
+    }
   }
 }

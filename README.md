@@ -13,6 +13,25 @@ progress). Chrome or Edge can also install it as an app from the address bar.
 Every push to `main` re-records the lesson narration with Kokoro (on GitHub's
 servers) and republishes the site. See `.github/workflows/deploy.yml`.
 
+## How a session works
+
+Mission → **Start session**. One session is 20 to 30 minutes, then it stops:
+
+1. **Warm-up** (1 min): one question you met before; a missed one returns after 1, 3, then 7 days.
+2. **Lesson** (about 4 min): one idea, narrated and animated; predict before you drag the dial.
+   Stages without a lesson get a 20-second primer when they have one.
+3. **Experiment** (3 to 5 min): one dial in your own code or a tiny script. Predict, run, compare.
+4. **Build** (10 to 15 min): one step at a time. Paper first (answer hidden until you type yours),
+   then the test (it must fail), then the function (paste pytest's line). Stuck? First "What did
+   you try, and what did you see?", then four rungs: question, concept, structure, at most 3 lines.
+5. **Check**: the stage's Done-when evidence, when the session reaches it.
+6. **Commit**: (.venv), pytest, then the commit commands.
+7. **Recap**: what you did (verified versus reported), what you understood, the next step, and a
+   ledger block, saved to Progress → Notes.
+
+Project 1 has hand-written steps for Stages 1 to 4 (`scripts/build/p1_guide.py` computes every
+expected number). Other stages use paper → test → build steps made from the spec.
+
 ## Run locally (developers only)
 
 ```bash

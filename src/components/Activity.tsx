@@ -21,8 +21,24 @@ interface TaskLog {
  * questions. Wrong answers get an explanation, not the solution. Hints come
  * one at a time, and each is spoken.
  */
-export function Activity({ lesson }: { lesson: Lesson }) {
+/**
+ * The lesson's dial and its questions. With `predict`, he writes a prediction
+ * before the slider unlocks, and says whether it held before the questions.
+ */
+export function Activity({
+  lesson,
+  predict = false,
+  onDone,
+}: {
+  lesson: Lesson;
+  predict?: boolean;
+  onDone?: () => void;
+}) {
   const { explore } = lesson;
+  const [prediction, setPrediction] = useState("");
+  const [locked, setLocked] = useState(predict);
+  const [held, setHeld] = useState<"yes" | "no" | null>(predict ? null : "yes");
+  const [misread, setMisread] = useState("");
   const [value, setValue] = useState(explore.start);
   const [triedValues, setTried] = useState<Set<number>>(new Set([explore.start]));
   const scene = SCENES[lesson.scene];
@@ -75,6 +91,7 @@ export function Activity({ lesson }: { lesson: Lesson }) {
           <label htmlFor="explore-slider">{explore.label}</label>
           <input
             id="explore-slider"
+            disabled={locked}
             type="range"
             min={explore.min}
             max={explore.max}
@@ -94,18 +111,89 @@ export function Activity({ lesson }: { lesson: Lesson }) {
         <div className="panel stack-sm">
           <span className="eyebrow">Step 1 · Explore</span>
           <p>{explore.prompt}</p>
+          {predict && locked && (
+            <form
+              className="stack-xs"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (prediction.trim()) setLocked(false);
+              }}
+            >
+              <label className="card-label" htmlFor="prediction">
+                Before you drag: what do you think will happen? Say it first.
+              </label>
+              <textarea
+                id="prediction"
+                className="ev-text"
+                rows={2}
+                value={prediction}
+                onChange={(e) => setPrediction(e.target.value)}
+              />
+              <button type="submit" className="button small" disabled={!prediction.trim()}>
+                Lock in my prediction
+              </button>
+            </form>
+          )}
+          {predict && !locked && <p className="small muted">Your prediction: {prediction}</p>}
           <p className="small muted">
             {explored ? (
               <span className="ok-text">
                 <Check size={14} aria-hidden="true" /> Explored
               </span>
             ) : (
-              `Try ${3 - triedValues.size} more value${3 - triedValues.size === 1 ? "" : "s"} of b.`
+              `Try ${3 - triedValues.size} more value${3 - triedValues.size === 1 ? "" : "s"} on the slider.`
             )}
           </p>
         </div>
 
-        {explored && !done && task && (
+        {predict && explored && held === null && (
+          <div className="panel stack-sm">
+            <span className="eyebrow">Compare</span>
+            <p>Did it happen the way you predicted?</p>
+            <div className="row-inline">
+              <button className="button small" onClick={() => setHeld("yes")}>
+                Yes
+              </button>
+              <button className="button small" onClick={() => setHeld("no")}>
+                No
+              </button>
+            </div>
+          </div>
+        )}
+
+        {predict && held === "no" && (
+          <div className="panel stack-sm">
+            <label className="card-label" htmlFor="misread">
+              What did you misunderstand? One line.
+            </label>
+            <textarea
+              id="misread"
+              className="ev-text"
+              rows={2}
+              value={misread}
+              onChange={(e) => setMisread(e.target.value)}
+            />
+            <button
+              className="button small"
+              disabled={!misread.trim()}
+              onClick={() => {
+                const now = Date.now();
+                void db.notes.add({
+                  projectId: lesson.projectId,
+                  lessonId: lesson.id,
+                  text: `Predicted “${prediction.trim()}”. Misunderstood: ${misread.trim()}`,
+                  createdAt: now,
+                  updatedAt: now,
+                });
+                setHeld("yes");
+              }}
+            >
+              Save and continue
+            </button>
+          </div>
+        )}
+
+        {explored && held === "yes" && !done && task && (
           <div className="panel stack-sm" key={task.id}>
             <span className="eyebrow">
               Step {taskIndex + 2} · Question {taskIndex + 1} of {lesson.tasks.length}
@@ -138,7 +226,7 @@ export function Activity({ lesson }: { lesson: Lesson }) {
 
         {done && (
           <div className="panel stack-sm done-panel">
-            <span className="eyebrow">Session complete</span>
+            <span className="eyebrow">Lesson complete</span>
             <p className="row">
               <Trophy size={18} aria-hidden="true" /> {lesson.tasks.length} of {lesson.tasks.length}{" "}
               solved · {hintsUsed} hint{hintsUsed === 1 ? "" : "s"} used
@@ -148,13 +236,19 @@ export function Activity({ lesson }: { lesson: Lesson }) {
               <button onClick={() => say("recap", lesson.recap)} className="icon-text">
                 <Volume2 size={16} aria-hidden="true" /> Hear the recap again
               </button>
-              <Link to="/" className="small-link">
-                Back to mission
-              </Link>
+              {onDone ? (
+                <button className="button primary" onClick={onDone}>
+                  Continue
+                </button>
+              ) : (
+                <Link to="/" className="small-link">
+                  Back to mission
+                </Link>
+              )}
             </div>
             <p className="small muted">
-              This lesson prepares P4 Stage 1. The stage itself is ticked only with its own evidence
-              (M3).
+              This lesson prepares {lesson.prepares}. The stage itself is ticked only with its own
+              evidence.
             </p>
           </div>
         )}
