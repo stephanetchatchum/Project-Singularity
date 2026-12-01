@@ -66,50 +66,58 @@ export function Dashboard() {
         </Link>
       </section>
 
-      <div className="grid-2">
-        <section className="panel stack-sm">
-          <span className="eyebrow">
-            <Trophy size={12} aria-hidden="true" /> Latest milestone
-          </span>
-          {lastWin ? (
-            <p className="small">
-              P{PROJECTS.find((p) => p.id === lastWin.projectId)?.number} · stage {lastWin.stageId}{" "}
-              verified on {new Date(lastWin.updatedAt).toLocaleDateString()}.
-            </p>
-          ) : (
-            <p className="small muted">None yet. Your first verified stage shows up here.</p>
-          )}
-          <Link to="/progress" className="small-link">
-            See all progress
-          </Link>
-        </section>
-      </div>
+      <details className="more-panel">
+        <summary className="small muted">
+          More: milestones, your journey, review, {openIssues.length} decision
+          {openIssues.length === 1 ? "" : "s"} waiting
+        </summary>
+        <div className="stack">
+          <div className="grid-2">
+            <section className="panel stack-sm">
+              <span className="eyebrow">
+                <Trophy size={12} aria-hidden="true" /> Latest milestone
+              </span>
+              {lastWin ? (
+                <p className="small">
+                  P{PROJECTS.find((p) => p.id === lastWin.projectId)?.number} · stage{" "}
+                  {lastWin.stageId} verified on {new Date(lastWin.updatedAt).toLocaleDateString()}.
+                </p>
+              ) : (
+                <p className="small muted">None yet. Your first verified stage shows up here.</p>
+              )}
+              <Link to="/progress" className="small-link">
+                See all progress
+              </Link>
+            </section>
+          </div>
 
-      <section className="panel stack-sm journey-panel">
-        <div className="row-between">
-          <span className="eyebrow">Your journey · easiest first</span>
-          <Link to="/projects" className="small-link">
-            Open library
-          </Link>
+          <section className="panel stack-sm journey-panel">
+            <div className="row-between">
+              <span className="eyebrow">Your journey · easiest first</span>
+              <Link to="/projects" className="small-link">
+                Open library
+              </Link>
+            </div>
+            {states ? <JourneyMap states={states} /> : <p className="muted">Loading…</p>}
+          </section>
+
+          <div className="grid-2">
+            <RevisitCard />
+            <section className="panel stack-sm">
+              <span className="eyebrow">Needs your decision · {openIssues.length}</span>
+              <ul className="issue-list">
+                {openIssues.map((i) => (
+                  <li key={i.id}>
+                    <span className="mono small issue-id">{i.location}</span>
+                    <p className="small">{i.summary}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="muted small">The original specs stay unchanged until you decide.</p>
+            </section>
+          </div>
         </div>
-        {states ? <JourneyMap states={states} /> : <p className="muted">Loading…</p>}
-      </section>
-
-      <div className="grid-2">
-        <RevisitCard />
-        <section className="panel stack-sm">
-          <span className="eyebrow">Needs your decision · {openIssues.length}</span>
-          <ul className="issue-list">
-            {openIssues.map((i) => (
-              <li key={i.id}>
-                <span className="mono small issue-id">{i.location}</span>
-                <p className="small">{i.summary}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="muted small">The original specs stay unchanged until you decide.</p>
-        </section>
-      </div>
+      </details>
     </div>
   );
 }
@@ -136,7 +144,12 @@ function NextStepHero({ projectId }: { projectId: string }) {
     );
   const stage = guide[pos.stageIndex];
   const step = stage.steps[pos.stepIndex];
-  const where = stage.id === "0" ? "Set up" : `${unit} ${stage.id}: ${stage.title}`;
+  const where =
+    stage.id === "pc"
+      ? "Set up your computer (once)"
+      : stage.id === "0"
+        ? "Set up the project"
+        : `${unit} ${stage.id}: ${stage.title}`;
   return (
     <section className="panel next-hero mission">
       <div className="stack-sm">

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  Eye,
+  NotebookPen,
   Check,
   ChevronLeft,
   Copy,
@@ -15,13 +17,18 @@ import { PROJECTS } from "../data/projects";
 import { LESSONS } from "../lessons/registry";
 import {
   buildGuide,
+  commandsFor,
+  COMPUTER_STAGE,
   isStepDone,
   nextPosition,
   stepKey,
   stepSpeech,
+  taskFor,
+  type BuildStage,
   type Position,
 } from "../build/guide";
-import { setStepDone, useBuildProgress } from "../build/progress";
+import { setOs, setStepDone, skipComputerSetup, useBuildProgress, useOs } from "../build/progress";
+import { db } from "../data/db";
 import { EvidenceForm } from "../components/EvidenceForm";
 import { player } from "../audio/player";
 import { setFocusProject } from "../data/focus";
@@ -78,7 +85,7 @@ export function Build() {
   const step = stage.steps[pos.stepIndex];
   const key = stepKey(stage.id, step.id);
   const left = stage.steps.filter((s) => !isStepDone(stage, s, doneSteps, doneStages)).length;
-  const stageLabel = stage.id === "0" ? "Set up" : `${unit} ${stage.id} of ${guide.length - 1}`;
+  const stageLabel = labelFor(stage, unit, guide.length - 2);
   const lessons = LESSONS.filter((l) => l.projectId === projectId);
 
   const finish = async () => {
@@ -86,8 +93,8 @@ export function Build() {
     const remaining = left - 1;
     setCheer(
       step.kind === "commit" || remaining === 0
-        ? `${stage.id === "0" ? "Set-up" : `${unit} ${stage.id}`} finished. That's real progress.`
-        : `Done. ${remaining} step${remaining === 1 ? "" : "s"} left in this ${stage.id === "0" ? "set-up" : unit.toLowerCase()}.`,
+        ? `${labelFor(stage, unit, guide.length - 2)}: finished. That's real progress.`
+        : `Done. ${remaining} step${remaining === 1 ? "" : "s"} left here.`,
     );
     setChosen(null);
     player.stop();
@@ -120,9 +127,15 @@ export function Build() {
           <span className="eyebrow">
             P{meta.number} {meta.shortName} · {stageLabel}
           </span>
-          {stage.id !== "0" && <span className="small muted">{stage.title}</span>}
+          {/^\d/.test(stage.id) && stage.id !== "0" && (
+            <span className="small muted">{stage.title}</span>
+          )}
         </div>
-        <FocusTimer />
+        <div className="row-inline build-tools">
+          <ParkThought projectId={projectId} stageId={stage.id} />
+          <FocusToggle />
+          <FocusTimer />
+        </div>
       </div>
 
       <ol className="step-dots" aria-label={`Steps in ${stageLabel}`}>
@@ -164,6 +177,20 @@ export function Build() {
         onDone={finish}
       />
 
+      {stage.id === COMPUTER_STAGE && left > 0 && (
+        <button
+          type="button"
+          className="button ghost small skip-btn"
+          onClick={() => {
+            void skipComputerSetup();
+            setChosen(null);
+            setCheer("Computer set-up skipped. On to the project.");
+          }}
+        >
+          My computer already has Git, Python and VS Code: skip this
+        </button>
+      )}
+
       <div className="row-between">
         <button
           type="button"
@@ -203,7 +230,8 @@ export function Build() {
                   }}
                 >
                   {complete ? "✓ " : ""}
-                  {g.id === "0" ? "Set up" : `${unit} ${g.id}: ${g.title}`}
+                  {labelFor(g, unit, guide.length - 2)}
+                  {/^\d/.test(g.id) && g.id !== "0" ? `: ${g.title}` : ""}
                 </button>
               </li>
             );
@@ -211,6 +239,87 @@ export function Build() {
         </ol>
       </details>
     </div>
+  );
+}
+
+function labelFor(stage: BuildStage, unit: string, count: number): string {
+  if (stage.id === COMPUTER_STAGE) return "Set up your computer (once)";
+  if (stage.id === "0") return "Set up the project";
+  return `${unit} ${stage.id} of ${count}`;
+}
+
+/** Catch a distracting thought in one line, so it can wait. Saved to Notes. */
+function ParkThought({ projectId, stageId }: { projectId: string; stageId: string }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [saved, setSaved] = useState(false);
+  const save = async () => {
+    if (!text.trim()) return;
+    const now = Date.now();
+    await db.notes.add({
+      projectId,
+      stageId,
+      text: `Parked: ${text.trim()}`,
+      createdAt: now,
+      updatedAt: now,
+    });
+    setText("");
+    setOpen(false);
+    setSaved(true);
+  };
+  if (!open)
+    return (
+      <button
+        type="button"
+        className="button ghost small"
+        onClick={() => {
+          setOpen(true);
+          setSaved(false);
+        }}
+      >
+        <NotebookPen size={14} aria-hidden="true" /> {saved ? "Parked ✓" : "Park a thought"}
+      </button>
+    );
+  return (
+    <form
+      className="park-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <input
+        autoFocus
+        className="ev-input"
+        placeholder="One line. It waits in Progress → Notes."
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+        aria-label="Thought to park"
+      />
+      <button type="submit" className="button small">
+        Park
+      </button>
+    </form>
+  );
+}
+
+/** Hide the side menu so only the step is on screen. */
+function FocusToggle() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    document.body.classList.toggle("focus-mode", on);
+    return () => document.body.classList.remove("focus-mode");
+  }, [on]);
+  return (
+    <button
+      type="button"
+      className="button ghost small"
+      aria-pressed={on}
+      onClick={() => setOn(!on)}
+    >
+      <Eye size={14} aria-hidden="true" /> {on ? "Show menu" : "Focus"}
+    </button>
   );
 }
 
@@ -236,12 +345,12 @@ function StepCard(props: {
   const { projectId, stageId, step, index, total, done, label, lesson, onDone } = props;
   const [hints, setHints] = useState(0);
   const [shown, setShown] = useState(!step.reveal);
+  const os = useOs();
+  const commands = commandsFor(step, os);
+  const hasOs = Boolean(step.unix || step.unixTask);
+  const scope = stageId === COMPUTER_STAGE ? "build-computer" : `build-${projectId}`;
   const listen = () =>
-    void player.read(
-      `build-${projectId}`,
-      { key: stepKey(stageId, step.id), text: stepSpeech(step) },
-      label,
-    );
+    void player.read(scope, { key: stepKey(stageId, step.id), text: stepSpeech(step, os) }, label);
 
   return (
     <section className="panel build-card stack">
@@ -255,7 +364,31 @@ function StepCard(props: {
       </div>
 
       <h1 className="build-title">{step.title}</h1>
-      <p className="build-task">{step.task}</p>
+      <p className="build-task">{taskFor(step, os)}</p>
+
+      {step.list && (
+        <ol className="build-list">
+          {step.list.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ol>
+      )}
+
+      {hasOs && (
+        <div className="os-switch" role="group" aria-label="Your computer">
+          {(["win", "unix"] as const).map((o) => (
+            <button
+              key={o}
+              type="button"
+              className={`pick chip-btn ${os === o ? "on" : ""}`}
+              aria-pressed={os === o}
+              onClick={() => void setOs(o)}
+            >
+              {o === "win" ? "Windows (Git Bash)" : "Mac / Linux"}
+            </button>
+          ))}
+        </div>
+      )}
 
       {lesson && (
         <Link to={`/studio/${lesson.id}?play=1`} className="small-link">
@@ -264,9 +397,9 @@ function StepCard(props: {
         </Link>
       )}
 
-      {step.commands && step.commands.length > 0 && (
+      {commands.length > 0 && (
         <div className="stack-xs">
-          {step.commands.map((c) => (
+          {commands.map((c) => (
             <CommandLine key={c} text={c} />
           ))}
         </div>

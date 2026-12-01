@@ -514,3 +514,41 @@
   list-style: none;
   padding-left: 0;
 }
+.build-tools {
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.build-list {
+  margin: 0;
+  padding-left: 22px;
+  font-size: 16px;
+}
+.build-list li + li {
+  margin-top: 6px;
+}
+.os-switch {
+  display: flex;
+  gap: 6px;
+}
+.park-form {
+  display: flex;
+  gap: 6px;
+}
+.park-form input {
+  width: 260px;
+}
+.skip-btn {
+  align-self: flex-start;
+  color: var(--ink-2);
+}
+body.focus-mode .rail {
+  visibility: hidden;
+}
+.more-panel > summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.more-panel[open] > summary {
+  margin-bottom: 14px;
+}
