@@ -8,11 +8,15 @@ correction next to the original text.
 
 Status values: `open` (awaiting decision), `approved`, `rejected`.
 
+Projects were renumbered on 2026-12-01 (easiest = 1). The issue IDs follow the new
+numbers: ISSUE-P5-01 was ISSUE-P3-01, and ISSUE-P6-01 was ISSUE-P4-01. The spec files
+themselves still use their original project numbers.
+
 ---
 
-## ISSUE-P3-01 · Hand-check 5 mixes two orbit speeds
+## ISSUE-P5-01 · Hand-check 5 mixes two orbit speeds
 
-- **Spec:** P3, Hand-checks, item 5
+- **Spec:** P5, Hand-checks, item 5
 - **Original text:** "Circular orbit speed gives escape speed. sqrt(2) × 7,788 at the surface radius is 11,186. I check the numbers agree."
 - **Observation:**
   - 7,788 m/s is the circular speed at 200 km (r = R + 200,000 m).
@@ -22,9 +26,9 @@ Status values: `open` (awaiting decision), `approved`, `rejected`.
 - **Affects:** hand-check 5 only. The key numbers (7,788 and 11,186) are each correct on their own.
 - **Status:** open
 
-## ISSUE-P4-01 · Suicide-burn height for a drop from 1,000 m
+## ISSUE-P6-01 · Suicide-burn height for a drop from 1,000 m
 
-- **Spec:** P4, Key numbers ("So the suicide burn starts at 500 m"), Hand-check 2, Stage 4, Finish checklist ("the 500 m burn height")
+- **Spec:** P6, Key numbers ("So the suicide burn starts at 500 m"), Hand-check 2, Stage 4, Finish checklist ("the 500 m burn height")
 - **Observation:**
   - d = v² / (2 × a_net) = 140² / (2 × 19.62) ≈ 500 m is correct **for a rocket already moving at 140 m/s**.
   - But 140 m/s is the speed at the ground after a full 1,000 m fall. At 500 m height the rocket is only moving at √(2 × 9.81 × 500) ≈ 99 m/s.

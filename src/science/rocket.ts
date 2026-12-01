@@ -1,5 +1,5 @@
 /**
- * Rocket equation and a simple staging model (P3, SI units).
+ * Rocket equation and a simple staging model (P5, SI units).
  * delta_v = ve × ln(m0 / m1)
  */
 export const deltaV = (ve: number, m0: number, m1: number) => ve * Math.log(m0 / m1);

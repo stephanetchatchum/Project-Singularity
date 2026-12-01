@@ -82,7 +82,7 @@ describe("evidence checks come from the specs", () => {
 });
 
 describe("requirements", () => {
-  it("P2 Stage 4 needs the shadow value, tests, a screenshot and the Done when", () => {
+  it("P4 Stage 4 needs the shadow value, tests, a screenshot and the Done when", () => {
     const r = requirementsFor("p2-black-hole", "4");
     expect(r.attest).toEqual(["I find 5.196 within 0.01."]);
     expect(r.values.map((v) => v.id)).toEqual(["bcrit"]);
@@ -94,7 +94,7 @@ describe("requirements", () => {
     expect(requirementsFor("p1-slingshot", "1").test.required).toBe(false);
   });
 
-  it("P5 phases are confirmed step by step from the guide's “You'll see”", () => {
+  it("P3 phases are confirmed step by step from the guide's “You'll see”", () => {
     const r = requirementsFor("p5-em-field", "4");
     expect(r.attest).toHaveLength(7);
     expect(r.attest[1]).toContain("change arrowPosition from 2 to 1");

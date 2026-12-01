@@ -4,7 +4,7 @@
  * Units: G = c = M = 1, so distances are in multiples of the black hole mass.
  * u = 1 / r. phi is the angle the ray has swept around the centre (radians).
  *
- * Orbit equation (Project 2 spec):   d²u/dφ² = −u + 3u²
+ * Orbit equation (Project 4 spec):   d²u/dφ² = −u + 3u²
  * Flat space (no bending) drops the 3u² term:   d²u/dφ² = −u
  *
  * Pure functions only. No drawing code lives here.

@@ -1,6 +1,6 @@
 /**
- * A rocket falling straight down, then braking at full thrust (P4 world, 1D).
- * SI units. Constant mass and constant g, as in the P4 key numbers.
+ * A rocket falling straight down, then braking at full thrust (P6 world, 1D).
+ * SI units. Constant mass and constant g, as in the P6 key numbers.
  */
 export const G0 = 9.81; // m/s²
 

@@ -11,7 +11,7 @@ import { heatStableDt } from "../science/pde";
 
 type Check = (vals: Record<string, number>) => number;
 
-/** Bisection on b between 5 and 5.4 (P2 Stage 4), with the spec's RK4 step. */
+/** Bisection on b between 5 and 5.4 (P4 Stage 4), with the spec's RK4 step. */
 export function shadowEdge(): number {
   let lo = 5;
   let hi = 5.4;
@@ -24,9 +24,9 @@ export function shadowEdge(): number {
 }
 
 export const CHECKS: Record<string, Check> = {
-  /** P2: φ where u returns to 0 in flat space, for the current b. */
+  /** P4: φ where u returns to 0 in flat space, for the current b. */
   "flat-escape-angle": (v) => traceRay(v.b ?? 10, "flat").phiEnd,
-  /** P2: the b below which rays fall in. */
+  /** P4: the b below which rays fall in. */
   "shadow-edge": () => shadowEdge(),
   /** P1: |a| = G M / r² for the sun (G M = 1) at r = 5. */
   "accel-sun-r5": () => 1 / 25,
@@ -37,16 +37,16 @@ export const CHECKS: Record<string, Check> = {
     const relative = probe - planet; // −2 in the planet's view
     return Math.abs(-relative + planet); // turned round, then add the planet back: 3
   },
-  /** P8 hand-check 1. */
+  /** P2 hand-check 1. */
   "ndvi-hand-check": () => ndvi(0.5, 0.1),
-  /** P5: field strength at distance 2 from q = 1 (k = 1). */
+  /** P3: field strength at distance 2 from q = 1 (k = 1). */
   "field-q1-r2": () => {
     const { ex, ey } = fieldAt([{ x: 0, y: 0, q: 1 }], 2, 0);
     return Math.hypot(ex, ey);
   },
-  /** P3: circular speed at 200 km, SI. */
+  /** P5: circular speed at 200 km, SI. */
   "orbit-speed-200km": () => Math.sqrt(3.986e14 / (6.371e6 + 200_000)),
-  /** P4 hand-check 1: impact speed after falling 1,000 m. */
+  /** P6 hand-check 1: impact speed after falling 1,000 m. */
   "freefall-1000": () => freeFall(1000).v,
   /** P7 hand-check 1: second difference of [0, 1, 4, 9, 16] at the middle, dx = 1. */
   "second-diff-x2": () => {
@@ -55,6 +55,6 @@ export const CHECKS: Record<string, Check> = {
   },
   /** P7 hand-check 2: largest stable dt for α = 0.1, dx = 0.02. */
   "heat-dt-max": () => heatStableDt(0.1, 0.02),
-  /** P6 hand-check 5: memory of a 64³ grid, 4 bytes, 4 fields, in MB (10⁶ bytes). */
+  /** P8 hand-check 5: memory of a 64³ grid, 4 bytes, 4 fields, in MB (10⁶ bytes). */
   "fluid-memory-64": () => (64 ** 3 * 4 * 4) / 1e6,
 };

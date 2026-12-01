@@ -2,7 +2,7 @@
   "id": "p2-bend-shadow",
   "projectId": "p2-black-hole",
   "title": "Switch the bend on",
-  "prepares": "P2 · Stages 2–4",
+  "prepares": "P4 · Stages 2–4",
   "minutes": 4,
   "scene": "bending",
   "sceneDefaults": {

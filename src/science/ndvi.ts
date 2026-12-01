@@ -7,7 +7,7 @@ export function ndvi(nir: number, red: number): number {
   return sum === 0 ? NaN : (nir - red) / sum;
 }
 
-/** Rough reading of an NDVI value, from the P8 key numbers. */
+/** Rough reading of an NDVI value, from the P2 key numbers. */
 export function describeNdvi(v: number): string {
   if (Number.isNaN(v)) return "No signal";
   if (v < 0) return "Water (below 0)";

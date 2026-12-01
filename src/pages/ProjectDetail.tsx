@@ -68,6 +68,11 @@ export function ProjectDetail() {
         <p className="small level-why">
           Why level {meta.level}: {meta.levelWhy}
         </p>
+        {meta.previousNumber !== meta.number && (
+          <p className="small muted">
+            Formerly Project {meta.previousNumber}. The original spec file keeps its old numbering.
+          </p>
+        )}
         <div className="row">
           {spec.speech.overview && (
             <ListenButton
@@ -239,6 +244,7 @@ function StageRow({
         </summary>
         <div className="stage-body stack-sm">
           {stage.body && <p>{stage.body}</p>}
+          <OldNumberNote text={`${stage.title} ${stage.body} ${stage.doneWhen ?? ""}`} />
           {stage.doneWhen ? (
             <p className="done-when">
               <strong>Done when:</strong> {stage.doneWhen}
@@ -313,5 +319,19 @@ function StageRow({
         </div>
       </details>
     </li>
+  );
+}
+
+/** The specs keep their original project numbers; explain any they mention. */
+function OldNumberNote({ text }: { text: string }) {
+  const refs = [...new Set([...text.matchAll(/Project (\d)/g)].map((m) => Number(m[1])))];
+  if (refs.length === 0) return null;
+  return (
+    <p className="small muted">
+      {refs.map((n) => {
+        const p = PROJECTS.find((x) => x.previousNumber === n);
+        return p ? `“Project ${n}” in your spec is ${p.title}, now Project ${p.number}. ` : "";
+      })}
+    </p>
   );
 }

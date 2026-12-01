@@ -3,7 +3,7 @@ import { toXY, traceRay } from "../../science/photonOrbit";
 import { LabCanvas, LabShell, Readout, Slider } from "../LabShell";
 import { INK } from "../data";
 
-/** A fan of rays with different b, bent by the black hole (P2 Stage 3). */
+/** A fan of rays with different b, bent by the black hole (P4 Stage 3). */
 export function PhotonFan() {
   const [bMin, setBMin] = useState(3);
   const [bMax, setBMax] = useState(9);

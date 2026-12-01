@@ -2,7 +2,7 @@
   "id": "p2-light-flat-space",
   "projectId": "p2-black-hole",
   "title": "Light in flat space",
-  "prepares": "P2 · Stage 1",
+  "prepares": "P4 · Stage 1",
   "minutes": 4,
   "scene": "ray",
   "sceneDefaults": {

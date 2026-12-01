@@ -2,7 +2,7 @@
   "id": "p4-free-fall-burn",
   "projectId": "p4-ai-pilot",
   "title": "Free fall and the burn",
-  "prepares": "P4 · Stage 1, hand-checks 1–2",
+  "prepares": "P6 · Stage 1, hand-checks 1–2",
   "minutes": 5,
   "scene": "drop",
   "sceneDefaults": {
@@ -126,7 +126,7 @@
     {
       "id": "b8",
       "section": "Your spec",
-      "text": "How that fits Stage 4 is open question P4-01, waiting for your decision.",
+      "text": "How that fits Stage 4 is open question P6-01, waiting for your decision.",
       "scene": {
         "show": ["speed", "burn", "ideal"],
         "set": {

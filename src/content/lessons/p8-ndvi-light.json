@@ -2,7 +2,7 @@
   "id": "p8-ndvi-light",
   "projectId": "p8-earth-obs",
   "title": "Plants glow in near-infrared",
-  "prepares": "P8 · Stage 4",
+  "prepares": "P2 · Stage 4",
   "minutes": 4,
   "scene": "spectrum",
   "sceneDefaults": {

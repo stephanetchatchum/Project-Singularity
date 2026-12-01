@@ -1,6 +1,6 @@
 /**
  * 2D "stable fluids" (Jos Stam, 1999) on an N × N grid with solid walls,
- * the method of P6. 1 cell = 1 unit; arrays include a ring of ghost cells.
+ * the method of P8. 1 cell = 1 unit; arrays include a ring of ghost cells.
  * One step: forces → diffuse → project → advect → project, then smoke.
  */
 
@@ -29,7 +29,7 @@ export class Fluid2D {
     this.solid = new Uint8Array(size);
   }
 
-  /** index = i + (n + 2) × j : one function for it, as the P6 trap says. */
+  /** index = i + (n + 2) × j : one function for it, as the P8 trap says. */
   ix(i: number, j: number) {
     return i + (this.n + 2) * j;
   }
@@ -91,7 +91,7 @@ export class Fluid2D {
     for (let j = 1; j <= n; j++)
       for (let i = 1; i <= n; i++) {
         const p = this.ix(i, j);
-        // Clamp the back-traced point to the grid (P6 trap: interpolation).
+        // Clamp the back-traced point to the grid (P8 trap: interpolation).
         const px = Math.min(n + 0.5, Math.max(0.5, i - dt0 * u[p]));
         const py = Math.min(n + 0.5, Math.max(0.5, j - dt0 * v[p]));
         const i0 = Math.floor(px);
@@ -186,8 +186,8 @@ export class Fluid2D {
 
   /**
    * Largest |∇·u| over interior fluid cells, by central differences
-   * (P6 hand-check 2). Wall cells are skipped: on this simple collocated grid
-   * they keep a residue that a staggered (MAC) grid, as in P6, would remove.
+   * (P8 hand-check 2). Wall cells are skipped: on this simple collocated grid
+   * they keep a residue that a staggered (MAC) grid, as in P8, would remove.
    */
   maxDivergence(): number {
     const n = this.n;

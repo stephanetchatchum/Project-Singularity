@@ -31,7 +31,7 @@
       "title": "NDVI: how green is it?",
       "projectId": "p8-earth-obs",
       "kind": "validated",
-      "note": "NDVI = (NIR − Red) / (NIR + Red). Checked against P8 hand-checks: 0.5 and 0.1 give 0.667; water comes out negative.",
+      "note": "NDVI = (NIR − Red) / (NIR + Red). Checked against P2 hand-checks: 0.5 and 0.1 give 0.667; water comes out negative.",
       "intro": "Healthy plants reflect a lot of near-infrared light, and absorb red light. NDVI compares the two. Drag the sliders, and see where water, bare soil and forest land on the scale.",
       "tryThis": [
         "Set near-infrared to 0.5 and red to 0.1. Do you get 0.667?",
@@ -44,7 +44,7 @@
       "title": "Electric field of two charges",
       "projectId": "p5-em-field",
       "kind": "validated",
-      "note": "Coulomb's law with k = 1, added as vectors (superposition), as in the P5 cheat sheet. Checked: halving the distance makes the field four times stronger.",
+      "note": "Coulomb's law with k = 1, added as vectors (superposition), as in the P3 cheat sheet. Checked: halving the distance makes the field four times stronger.",
       "intro": "Each charge pushes a tiny positive test charge, away from plus and towards minus. The arrows add up, point by point. Change the charges, and watch the field lines bend from one charge to the other.",
       "tryThis": [
         "Make one charge negative. Where do the lines start and end?",
@@ -57,7 +57,7 @@
       "title": "Light bending near a black hole",
       "projectId": "p2-black-hole",
       "kind": "validated",
-      "note": "d²u/dφ² = −u + 3u², solved with RK4 (G = c = M = 1). Checked against the P2 spec: b = 100 bends by about 0.041; b = 5.0 falls in; b = 5.3 bends more than 3 radians.",
+      "note": "d²u/dφ² = −u + 3u², solved with RK4 (G = c = M = 1). Checked against the P4 spec: b = 100 bends by about 0.041; b = 5.0 falls in; b = 5.3 bends more than 3 radians.",
       "intro": "Each line is a ray of light, starting far away on the right. Rays that pass close to the black hole bend. Below the critical value of b, about five point two, they never escape. Switch the bending off, and every ray goes straight.",
       "tryThis": [
         "Narrow the fan to between 5.1 and 5.3. Which rays loop around?",
@@ -70,7 +70,7 @@
       "title": "The rocket equation and staging",
       "projectId": "p3-rocket-orbit",
       "kind": "validated",
-      "note": "delta_v = ve × ln(m0 / m1). Checked against P3 hand-check 3: ve = 3,000 m/s and a mass ratio of 10 give 6,908 m/s, less than the 7,788 m/s orbit speed.",
+      "note": "delta_v = ve × ln(m0 / m1). Checked against P5 hand-check 3: ve = 3,000 m/s and a mass ratio of 10 give 6,908 m/s, less than the 7,788 m/s orbit speed.",
       "intro": "A rocket gains speed by throwing mass out the back. The rocket equation says how much. With one stage, even a mass ratio of ten falls short of orbit speed. Add a second stage, and drop the empty tank.",
       "tryThis": [
         "One stage, ratio 10: how far short of 7,788 metres per second are you?",
@@ -83,7 +83,7 @@
       "title": "The suicide burn",
       "projectId": "p4-ai-pilot",
       "kind": "validated",
-      "note": "A rocket dropped from rest falls, then brakes at full thrust. Checked: free fall from 1,000 m gives 140.07 m/s; burning at h0 ÷ (T/W) lands with almost zero speed. This lab shows the physics behind open question ISSUE-P4-01; the spec itself is unchanged.",
+      "note": "A rocket dropped from rest falls, then brakes at full thrust. Checked: free fall from 1,000 m gives 140.07 m/s; burning at h0 ÷ (T/W) lands with almost zero speed. This lab shows the physics behind open question ISSUE-P6-01; the spec itself is unchanged.",
       "intro": "The rocket falls freely, then the engine fires at full thrust. Fire too early, and it stops in mid-air. Fire too late, and it hits the ground hard. Drag the burn height until the speed reaches zero exactly at the ground.",
       "tryThis": [
         "From 1,000 metres with thrust-to-weight 3, burn at 500 metres. What happens?",
@@ -109,7 +109,7 @@
       "title": "Rising smoke",
       "projectId": "p6-fluid-cpp",
       "kind": "illustrative",
-      "note": "The same four jobs as P6: forces, advection, diffusion, projection (Stam's stable fluids). Illustrative only: this simple collocated grid cannot push the divergence much below 0.1, and the Gauss–Seidel pressure solver converges slowly (try the iterations slider). Your P6 solver must reach the spec's 1e-4.",
+      "note": "The same four jobs as P8: forces, advection, diffusion, projection (Stam's stable fluids). Illustrative only: this simple collocated grid cannot push the divergence much below 0.1, and the Gauss–Seidel pressure solver converges slowly (try the iterations slider). Your P8 solver must reach the spec's 1e-4.",
       "intro": "Warm smoke rises from the bottom. Each step, the solver pushes the smoke up, carries it along the flow, smooths it with viscosity, and then removes any squeezing, so the air stays incompressible. Click to move the obstacle.",
       "tryThis": [
         "Raise the viscosity. Does the smoke swirl less?",

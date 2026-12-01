@@ -2,7 +2,7 @@ import { RayScene, UGraph } from "./RayScene";
 import type { SceneDef, SceneProps } from "./types";
 import { traceRay } from "../science/photonOrbit";
 
-/** P2 flat-space ray, as a registry scene. */
+/** P4 flat-space ray, as a registry scene. */
 function View({ show, focus, vals }: SceneProps) {
   const b = vals.b ?? 10;
   const phi = vals.phi ?? null;

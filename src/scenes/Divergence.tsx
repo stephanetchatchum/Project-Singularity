@@ -30,7 +30,7 @@ function div(f: Fluid2D, i: number, j: number) {
 }
 
 /**
- * P6: divergence and projection. Value: blend (0 = raw flow, 1 = after projection).
+ * P8: divergence and projection. Value: blend (0 = raw flow, 1 = after projection).
  * Layers: arrows, div (cell colours).
  */
 function View({ show, focus, vals }: SceneProps) {

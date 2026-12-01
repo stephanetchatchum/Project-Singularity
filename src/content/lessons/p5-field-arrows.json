@@ -2,7 +2,7 @@
   "id": "p5-field-arrows",
   "projectId": "p5-em-field",
   "title": "An arrow at every point",
-  "prepares": "P5 · Phase 4",
+  "prepares": "P3 · Phase 4",
   "minutes": 4,
   "scene": "field",
   "sceneDefaults": {
@@ -11,7 +11,7 @@
     "gap": 4
   },
   "demoKind": "validated",
-  "demoNote": "Arrows come from E = k q r̂ / r² with k = 1, added as vectors, as in the P5 cheat sheet; tested: half the distance gives four times the field.",
+  "demoNote": "Arrows come from E = k q r̂ / r² with k = 1, added as vectors, as in the P3 cheat sheet; tested: half the distance gives four times the field.",
   "beats": [
     {
       "id": "b1",

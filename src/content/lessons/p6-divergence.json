@@ -2,14 +2,14 @@
   "id": "p6-divergence",
   "projectId": "p6-fluid-cpp",
   "title": "Why fluids need projection",
-  "prepares": "P6 · Stages 1–2, 5",
+  "prepares": "P8 · Stages 1–2, 5",
   "minutes": 4,
   "scene": "divergence",
   "sceneDefaults": {
     "blend": 0
   },
   "demoKind": "illustrative",
-  "demoNote": "A real pressure projection on a 14 × 14 grid; on this simple grid a little divergence remains. Your P6 solver must reach the spec's 1e-4.",
+  "demoNote": "A real pressure projection on a 14 × 14 grid; on this simple grid a little divergence remains. Your P8 solver must reach the spec's 1e-4.",
   "beats": [
     {
       "id": "b1",

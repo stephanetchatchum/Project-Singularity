@@ -1,5 +1,5 @@
 /**
- * Electric field of point charges in a plane, k = 1 (as in the P5 guide).
+ * Electric field of point charges in a plane, k = 1 (as in the P3 guide).
  * E = Σ q · (p − pᵢ) / |p − pᵢ|³  (superposition of k q / r² along r̂).
  */
 export interface Charge {

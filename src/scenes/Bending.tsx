@@ -4,7 +4,7 @@ import { toXY, traceRay } from "../science/photonOrbit";
 import { C, MONO, tone, type SceneDef, type SceneProps } from "./types";
 
 /**
- * P2: rays bent by d²u/dφ² = −u + 3u² (RK4). Values: bend (1 on, 0 off),
+ * P4: rays bent by d²u/dφ² = −u + 3u² (RK4). Values: bend (1 on, 0 off),
  * b (one highlighted ray), lo and hi (fan range).
  */
 function View({ show, focus, vals }: SceneProps) {
