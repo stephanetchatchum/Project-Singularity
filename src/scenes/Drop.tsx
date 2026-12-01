@@ -4,7 +4,7 @@ import { idealBurnHeight, simulateDrop } from "../science/landing";
 import { C, MONO, tone, type SceneDef, type SceneProps } from "./types";
 
 /**
- * P4: a rocket dropped from h0 = 1,000 m. Values: t (time shown, s),
+ * P6: a rocket dropped from h0 = 1,000 m. Values: t (time shown, s),
  * hb (burn height, m; negative means the engine never fires), tw (thrust-to-weight).
  */
 function View({ show, focus, vals }: SceneProps) {

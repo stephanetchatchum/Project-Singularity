@@ -42,13 +42,13 @@ describe("orbits (P1 Stage 1 numbers)", () => {
   });
 });
 
-describe("NDVI (P8 hand-checks 1 and 2)", () => {
+describe("NDVI (P2 hand-checks 1 and 2)", () => {
   it("0.5 and 0.1 give 0.667", () => expect(ndvi(0.5, 0.1)).toBeCloseTo(0.667, 3));
   it("water is negative", () => expect(ndvi(0.02, 0.04)).toBeLessThan(0));
   it("never divides by zero silently", () => expect(describeNdvi(ndvi(0, 0))).toBe("No signal"));
 });
 
-describe("electric field (P5 cheat sheet)", () => {
+describe("electric field (P3 cheat sheet)", () => {
   it("halves distance → 4× stronger, and points away from +", () => {
     const c = [{ x: 0, y: 0, q: 1 }];
     const near = fieldAt(c, 1, 0);
@@ -69,7 +69,7 @@ describe("electric field (P5 cheat sheet)", () => {
   });
 });
 
-describe("landing (P4 hand-checks 1–3)", () => {
+describe("landing (P6 hand-checks 1–3)", () => {
   it("free fall from 1,000 m: 140.07 m/s after 14.28 s", () => {
     const f = freeFall(1000);
     expect(f.v).toBeCloseTo(140.07, 2);
@@ -78,7 +78,7 @@ describe("landing (P4 hand-checks 1–3)", () => {
   it("stopping from 140 m/s at T/W 3 takes about 500 m", () => {
     expect(stoppingDistance(140, 3)).toBeCloseTo(499.6, 0);
   });
-  it("burning at h0/(T/W) lands softly; burning at 500 m from a 1,000 m drop hovers (ISSUE-P4-01)", () => {
+  it("burning at h0/(T/W) lands softly; burning at 500 m from a 1,000 m drop hovers (ISSUE-P6-01)", () => {
     expect(idealBurnHeight(1000, 3)).toBeCloseTo(333.3, 1);
     const good = simulateDrop(1000, 3, idealBurnHeight(1000, 3));
     expect(good.touchdownSpeed).toBeLessThan(2);
@@ -116,8 +116,8 @@ describe("heat and wave (P7 exact answers)", () => {
   });
 });
 
-describe("stable fluids (P6)", () => {
-  it("projection removes most of the divergence (illustrative grid, not P6's 1e-4)", () => {
+describe("stable fluids (P8)", () => {
+  it("projection removes most of the divergence (illustrative grid, not P8's 1e-4)", () => {
     const f = new Fluid2D(32);
     for (let j = 1; j <= 32; j++)
       for (let i = 1; i <= 32; i++) {
@@ -132,7 +132,7 @@ describe("stable fluids (P6)", () => {
     expect(before).toBeGreaterThan(0.1);
     expect(f.maxDivergence()).toBeLessThan(before / 5);
   });
-  it("more pressure iterations leave less squeeze (why P6 Stage 13 wants a better solver)", () => {
+  it("more pressure iterations leave less squeeze (why P8 Stage 13 wants a better solver)", () => {
     const after = (iters: number) => {
       const f = new Fluid2D(48);
       f.setDisc(24, 26, 5);
@@ -165,7 +165,7 @@ describe("stable fluids (P6)", () => {
 });
 
 import { deltaV, fuelForStage, fuelForStages } from "./rocket";
-describe("rocket equation (P3 hand-check 3)", () => {
+describe("rocket equation (P5 hand-check 3)", () => {
   it("ve = 3,000 and mass ratio 10 give 6,908 m/s", () => {
     expect(deltaV(3000, 10, 1)).toBeCloseTo(6907.8, 1);
   });

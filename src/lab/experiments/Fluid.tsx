@@ -140,7 +140,7 @@ export function Fluid() {
             Median, away from walls and the obstacle. More iterations → less squeeze. This simple
             grid stalls near 0.1.
           </span>
-          <Readout k="P6 target (your C++ solver)" v="below 1e-4" />
+          <Readout k="P8 target (your C++ solver)" v="below 1e-4" />
         </>
       }
     />

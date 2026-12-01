@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { flatU, toXY, traceRay } from "./photonOrbit";
 
-describe("flat space (P2 hand-check 1, Stage 1)", () => {
+describe("flat space (P4 hand-check 1, Stage 1)", () => {
   it("returns to u = 0 at phi = pi within 0.001 for b = 10", () => {
     const r = traceRay(10, "flat");
     expect(r.outcome).toBe("escaped");
@@ -21,7 +21,7 @@ describe("flat space (P2 hand-check 1, Stage 1)", () => {
   });
 });
 
-describe("bending switched on (P2 Stage 2 targets)", () => {
+describe("bending switched on (P4 Stage 2 targets)", () => {
   it("bends b = 100 by about 0.041 rad", () => {
     const r = traceRay(100, "schwarzschild");
     expect(r.phiEnd - Math.PI).toBeCloseTo(0.041, 3);

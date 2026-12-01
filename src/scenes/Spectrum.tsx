@@ -4,7 +4,7 @@ import { ndvi } from "../science/ndvi";
 import { C, MONO, SANS, tone, type SceneDef, type SceneProps } from "./types";
 
 /**
- * P8: how much light surfaces reflect at each wavelength. The curves are
+ * P2: how much light surfaces reflect at each wavelength. The curves are
  * typical shapes (illustrative), not measurements. Sentinel-2 bands: B04 red
  * near 665 nm, B08 near-infrared near 842 nm. Values: nir, red (bars mode).
  */

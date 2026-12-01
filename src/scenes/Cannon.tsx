@@ -3,13 +3,13 @@ import { LabCanvas } from "../lab/LabShell";
 import { simulateOrbit } from "../science/orbit";
 import { C, MONO, tone, type SceneDef, type SceneProps } from "./types";
 
-const MU = 3.986e14; // m³/s², P3 key numbers
+const MU = 3.986e14; // m³/s², P5 key numbers
 const R = 6.371e6; // m
 const R0 = R + 200_000; // launch radius: 200 km up
 
 /**
- * P3: Newton's cannon. Launch sideways at 200 km with speed v (m/s).
- * Real gravity mu / r², RK4, no air (as in P3 Stage 2). Value: v.
+ * P5: Newton's cannon. Launch sideways at 200 km with speed v (m/s).
+ * Real gravity mu / r², RK4, no air (as in P5 Stage 2). Value: v.
  */
 function View({ show, focus, vals }: SceneProps) {
   const v = vals.v ?? 7788;

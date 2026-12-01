@@ -22,7 +22,7 @@ export interface PlayerState {
   narrator: Pick<Narrator, "kind" | "label" | "needsInternet"> | null;
   /** A one-off line (hint, feedback, recap, spec stage) currently being spoken. */
   aside: Line | null;
-  /** Where the aside comes from, shown in the mini-player (e.g. "P2 · Stage 3"). */
+  /** Where the aside comes from, shown in the mini-player (e.g. "P4 · Stage 3"). */
   asideLabel: string | null;
 }
 

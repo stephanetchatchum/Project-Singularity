@@ -4,7 +4,7 @@ import { fieldAt, type Charge } from "../science/efield";
 import { arrow, C, MONO, tone, type SceneDef, type SceneProps } from "./types";
 
 /**
- * P5: the electric field of point charges, k = 1. Values: d (probe distance
+ * P3: the electric field of point charges, k = 1. Values: d (probe distance
  * from charge 1), q2 (second charge, 0 = absent), gap (distance between charges).
  */
 function View({ show, focus, vals }: SceneProps) {
@@ -55,7 +55,7 @@ function View({ show, focus, vals }: SceneProps) {
           ctx.font = MONO;
           ctx.fillText(`r = ${d.toFixed(2)}`, (X(0) + X(d)) / 2 - 24, oy + 58);
         }
-        const len = Math.min(5, m) * s; // length shows strength, capped as the P5 guide says
+        const len = Math.min(5, m) * s; // length shows strength, capped as the P3 guide says
         arrow(
           ctx,
           X(d),

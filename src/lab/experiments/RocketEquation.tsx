@@ -3,7 +3,7 @@ import { deltaV, fuelForStages } from "../../science/rocket";
 import { LabCanvas, LabShell, Readout, Slider } from "../LabShell";
 import { INK } from "../data";
 
-const V_ORBIT = 7788; // m/s, P3 key numbers
+const V_ORBIT = 7788; // m/s, P5 key numbers
 const PAYLOAD = 1000; // kg
 const TANK = 0.1; // empty tank = 10% of its fuel (assumption, shown in the UI)
 

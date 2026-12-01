@@ -153,7 +153,7 @@ export function Activity({ lesson }: { lesson: Lesson }) {
               </Link>
             </div>
             <p className="small muted">
-              This lesson prepares P2 Stage 1. The stage itself is ticked only with its own evidence
+              This lesson prepares P4 Stage 1. The stage itself is ticked only with its own evidence
               (M3).
             </p>
           </div>

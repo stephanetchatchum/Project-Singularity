@@ -4,29 +4,31 @@ import { PROJECTS, PROJECTS_BY_LEVEL } from "./projects";
 import { SPEC_ISSUES } from "./specIssues";
 
 describe("project catalogue", () => {
-  it("orders projects by difficulty, levels 1 to 8, each used once", () => {
+  it("numbers projects 1 to 8 in difficulty order, keeping the old numbers", () => {
     expect(PROJECTS_BY_LEVEL.map((p) => p.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(PROJECTS_BY_LEVEL.map((p) => p.number)).toEqual([1, 8, 5, 2, 3, 4, 7, 6]);
+    expect(PROJECTS_BY_LEVEL.map((p) => p.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(PROJECTS_BY_LEVEL.map((p) => p.previousNumber)).toEqual([1, 8, 5, 2, 3, 4, 7, 6]);
   });
 
-  it("keeps P2 before P3, because the P3 spec reuses step_RK4 from the black hole project", () => {
+  it("keeps Black Hole before Rocket to Orbit: that spec reuses step_RK4 from the black hole project", () => {
     const level = (id: string) => PROJECTS.find((p) => p.id === id)!.level;
     expect(level("p2-black-hole")).toBeLessThan(level("p3-rocket-orbit"));
-    expect(level("p3-rocket-orbit")).toBeLessThan(level("p4-ai-pilot")); // P4 Stage 13 links to P3
+    expect(level("p3-rocket-orbit")).toBeLessThan(level("p4-ai-pilot")); // AI Pilot Stage 13 links to it
   });
 
   it("has exactly eight projects numbered 1 to 8", () => {
-    expect(PROJECTS.map((p) => p.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(PROJECTS.map((p) => p.number).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   it("matches the stage counts in the original specs", () => {
     const counts = Object.fromEntries(PROJECTS.map((p) => [p.number, p.stageCount]));
-    expect(counts).toEqual({ 1: 12, 2: 12, 3: 13, 4: 14, 5: 10, 6: 15, 7: 15, 8: 14 });
+    expect(counts).toEqual({ 1: 12, 2: 14, 3: 10, 4: 12, 5: 13, 6: 14, 7: 15, 8: 15 });
   });
 
-  it("shows Earth Observation as Project 8 even though its source says Project 5", () => {
+  it("shows Earth Observation as Project 2 (formerly 8; its source document says Project 5)", () => {
     const eo = PROJECTS.find((p) => p.id === "p8-earth-obs")!;
-    expect(eo.number).toBe(8);
+    expect(eo.number).toBe(2);
+    expect(eo.previousNumber).toBe(8);
     expect(eo.specFiles[0]).toMatch(/source_labelled_Project5/);
   });
 });
@@ -68,10 +70,10 @@ describe("reset button", () => {
 });
 
 describe("spec issues", () => {
-  it("keeps the P3 and P4 issues open until Stephane decides", () => {
+  it("keeps the rocket issues open until Stephane decides", () => {
     expect(SPEC_ISSUES.map((i) => [i.id, i.status])).toEqual([
-      ["ISSUE-P3-01", "open"],
-      ["ISSUE-P4-01", "open"],
+      ["ISSUE-P5-01", "open"],
+      ["ISSUE-P6-01", "open"],
     ]);
   });
 

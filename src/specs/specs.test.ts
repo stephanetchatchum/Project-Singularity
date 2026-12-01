@@ -88,7 +88,7 @@ describe("spec structure", () => {
     }
   });
 
-  it("keeps the P4 burn height exactly as written (ISSUE-P4-01 is open)", () => {
+  it("keeps the P4 burn height exactly as written (ISSUE-P6-01 is open)", () => {
     const s = SPECS["p4-ai-pilot"].sections.find((x) => x.heading === "KEY NUMBERS")!;
     expect(
       s.items.some((i) => "text" in i && i.text.includes("So the suicide burn starts at 500 m.")),

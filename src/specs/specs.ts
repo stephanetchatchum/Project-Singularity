@@ -34,7 +34,7 @@ export interface SpecStage {
   title: string;
   body: string;
   doneWhen: string | null;
-  /** Only P5 (build guide) has sub-steps. */
+  /** Only P3 (build guide) has sub-steps. */
   steps?: SpecStep[];
 }
 

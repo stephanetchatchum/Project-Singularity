@@ -68,7 +68,7 @@ export function requirementsFor(projectId: string, stageId: string): Requirement
   const stage = spec.stages.find((s) => s.id === stageId);
   if (!stage) throw new RangeError(`No stage ${stageId} in ${projectId}`);
 
-  // Attest the "Done when"; P5 phases attest each step's "You'll see" instead.
+  // Attest the "Done when"; P3 phases attest each step's "You'll see" instead.
   let attest: string[];
   if (stage.steps && stage.steps.length > 0)
     attest = stage.steps.map(

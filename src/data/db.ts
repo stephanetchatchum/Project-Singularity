@@ -21,7 +21,7 @@ export interface MetaEntry {
 }
 
 /**
- * Progress on one spec stage (or P5 step, e.g. "4.1"). Absent = not started.
+ * Progress on one spec stage (or P3 step, e.g. "4.1"). Absent = not started.
  * M3 adds evidence; until then everything here is what Stephane reported.
  */
 export interface StageState {

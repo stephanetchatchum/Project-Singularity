@@ -2,14 +2,14 @@
   "id": "p3-orbit-speed",
   "projectId": "p3-rocket-orbit",
   "title": "Falling sideways",
-  "prepares": "P3 · Stages 2–3",
+  "prepares": "P5 · Stages 2–3",
   "minutes": 4,
   "scene": "cannon",
   "sceneDefaults": {
     "v": 7788
   },
   "demoKind": "validated",
-  "demoNote": "Paths use real gravity mu / r² with RK4 (no air, as in P3 Stage 2); the circular speed matches the spec's 7,788 m/s at 200 km.",
+  "demoNote": "Paths use real gravity mu / r² with RK4 (no air, as in P5 Stage 2); the circular speed matches the spec's 7,788 m/s at 200 km.",
   "beats": [
     {
       "id": "b1",
