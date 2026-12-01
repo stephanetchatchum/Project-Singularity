@@ -67,7 +67,7 @@ scripts/
 
 ## Progress history
 
-- 2026-11-24: at Stephane's request, all progress was reset to zero (P1 and P5 included).
+- 2026-11-24: at Stephane's request, all progress was reset to zero (P1 and P3 included).
   The System page has a **Reset everything** button for future resets.
 
 ## Learning order
@@ -75,9 +75,25 @@ scripts/
 Nothing is locked: any project, stage, lesson or experiment can be opened at any time.
 Pick the project you are working on at the top of Mission (or "Work on this project" on its page);
 the next session and next build step follow it. With no choice, the easiest unfinished project is
-suggested. The suggested order is P1 → P8 → P5 → P2 → P3 → P4 → P7 → P6.
-The original project numbers stay as labels. P2 stays before P3 because the P3 spec reuses
+suggested. The suggested order is P1 → P2 → P3 → P4 → P5 → P6 → P7 → P8.
+The original project numbers stay as labels. P4 stays before P5 because the P5 spec reuses
 step_RK4 from the black hole project.
+
+## Project numbers
+
+Renumbered on 2026-12-01 so the numbers follow difficulty. Old numbers stay in the original
+spec files in `docs/specs/` (and project ids in the code, like `p2-black-hole`, keep them too).
+
+| New | Project | Old |
+|---|---|---|
+| 1 | 3D Gravitational Slingshot | 1 |
+| 2 | Earth Observation Pipeline | 8 |
+| 3 | 3D Electromagnetic Field Visualizer | 5 |
+| 4 | Black Hole Ray Tracer | 2 |
+| 5 | Rocket Launch to Orbit | 3 |
+| 6 | AI Pilot: Rocket Landing | 4 |
+| 7 | Heat and Wave Solver + Neural Surrogate | 7 |
+| 8 | 3D Fluid Simulator in C++ | 6 |
 
 ## Rules this codebase follows
 
