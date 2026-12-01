@@ -1,46 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import {
-  ArrowLeft,
-  Eye,
-  NotebookPen,
-  Check,
-  ChevronLeft,
-  Copy,
-  Headphones,
-  Lightbulb,
-  PartyPopper,
-  Timer,
-  Volume2,
-} from "lucide-react";
+import { ArrowLeft, Eye, NotebookPen, Check, ChevronLeft, PartyPopper, Timer } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import { LESSONS } from "../lessons/registry";
 import {
   buildGuide,
-  commandsFor,
   COMPUTER_STAGE,
   isStepDone,
   nextPosition,
   stepKey,
-  stepSpeech,
-  taskFor,
   type BuildStage,
   type Position,
 } from "../build/guide";
-import { setOs, setStepDone, skipComputerSetup, useBuildProgress, useOs } from "../build/progress";
+import { setStepDone, skipComputerSetup, useBuildProgress, type How } from "../build/progress";
+import { StepCard } from "../components/StepCard";
+import { PolishGuard } from "../components/PolishGuard";
 import { db } from "../data/db";
-import { EvidenceForm } from "../components/EvidenceForm";
 import { player } from "../audio/player";
 import { setFocusProject } from "../data/focus";
 
-const FOCUS_MIN = 15;
+const FOCUS_MIN = 25;
 const BREAK_MIN = 3;
 const PLAN_KEY = "academy.ifThenPlan";
 
 const PLANS = [
   "If I'm stuck for 5 minutes, then I tap “Stuck? Show a hint”.",
   "If I want to open another tab, then I write the thought on paper and come back.",
-  "If the timer rings, then I stand up and move for 3 minutes.",
+  "If the timer rings, then I stop, commit, and stand up.",
 ];
 
 /**
@@ -88,8 +74,8 @@ export function Build() {
   const stageLabel = labelFor(stage, unit, guide.length - 2);
   const lessons = LESSONS.filter((l) => l.projectId === projectId);
 
-  const finish = async () => {
-    await setStepDone(projectId, key, true);
+  const finish = async (how: How) => {
+    await setStepDone(projectId, key, true, how);
     const remaining = left - 1;
     setCheer(
       step.kind === "commit" || remaining === 0
@@ -164,6 +150,8 @@ export function Build() {
         </p>
       )}
 
+      <PolishGuard projectId={projectId} stageId={stage.id} doneStages={doneStages} />
+
       <StepCard
         key={`${stage.id}.${step.id}`}
         projectId={projectId}
@@ -174,6 +162,7 @@ export function Build() {
         done={isStepDone(stage, step, doneSteps, doneStages)}
         label={`P${meta.number} · ${stageLabel}`}
         lesson={stage.id === "1" && pos.stepIndex === 0 ? lessons[0] : undefined}
+        verified={progress.verifiedSteps.has(key)}
         onDone={finish}
       />
 
@@ -331,156 +320,6 @@ function BackLink() {
   );
 }
 
-function StepCard(props: {
-  projectId: string;
-  stageId: string;
-  step: ReturnType<typeof buildGuide>[number]["steps"][number];
-  index: number;
-  total: number;
-  done: boolean;
-  label: string;
-  lesson?: { id: string; title: string; minutes: number };
-  onDone: () => void;
-}) {
-  const { projectId, stageId, step, index, total, done, label, lesson, onDone } = props;
-  const [hints, setHints] = useState(0);
-  const [shown, setShown] = useState(!step.reveal);
-  const os = useOs();
-  const commands = commandsFor(step, os);
-  const hasOs = Boolean(step.unix || step.unixTask);
-  const scope = stageId === COMPUTER_STAGE ? "build-computer" : `build-${projectId}`;
-  const listen = () =>
-    void player.read(scope, { key: stepKey(stageId, step.id), text: stepSpeech(step, os) }, label);
-
-  return (
-    <section className="panel build-card stack">
-      <div className="row-between">
-        <span className="eyebrow">
-          Step {index + 1} of {total} · about {step.minutes} min
-        </span>
-        <button type="button" className="button ghost small" onClick={listen}>
-          <Volume2 size={14} aria-hidden="true" /> Listen
-        </button>
-      </div>
-
-      <h1 className="build-title">{step.title}</h1>
-      <p className="build-task">{taskFor(step, os)}</p>
-
-      {step.list && (
-        <ol className="build-list">
-          {step.list.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ol>
-      )}
-
-      {hasOs && (
-        <div className="os-switch" role="group" aria-label="Your computer">
-          {(["win", "unix"] as const).map((o) => (
-            <button
-              key={o}
-              type="button"
-              className={`pick chip-btn ${os === o ? "on" : ""}`}
-              aria-pressed={os === o}
-              onClick={() => void setOs(o)}
-            >
-              {o === "win" ? "Windows (Git Bash)" : "Mac / Linux"}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {lesson && (
-        <Link to={`/studio/${lesson.id}?play=1`} className="small-link">
-          <Headphones size={14} aria-hidden="true" /> Need the idea first? {lesson.title} (
-          {lesson.minutes} min)
-        </Link>
-      )}
-
-      {commands.length > 0 && (
-        <div className="stack-xs">
-          {commands.map((c) => (
-            <CommandLine key={c} text={c} />
-          ))}
-        </div>
-      )}
-
-      {step.see &&
-        (shown ? (
-          <div className="see-box">
-            <span className="eyebrow">{step.reveal ? "Answer" : "You should see"}</span>
-            <p>{step.see}</p>
-          </div>
-        ) : (
-          <button type="button" className="button small reveal-btn" onClick={() => setShown(true)}>
-            Check my answer
-          </button>
-        ))}
-
-      {step.why && <p className="small muted">Why: {step.why}</p>}
-
-      {step.hints && step.hints.length > 0 && (
-        <div className="stack-xs">
-          {step.hints.slice(0, hints).map((h, i) => (
-            <p key={i} className="hint">
-              <Lightbulb size={14} aria-hidden="true" /> {h}
-            </p>
-          ))}
-          {hints < step.hints.length && (
-            <button
-              type="button"
-              className="button ghost small hint-btn"
-              onClick={() => setHints(hints + 1)}
-            >
-              <Lightbulb size={14} aria-hidden="true" /> Stuck? Show hint {hints + 1} of{" "}
-              {step.hints.length}
-            </button>
-          )}
-        </div>
-      )}
-
-      {step.kind === "check" ? (
-        done ? (
-          <p className="ok-text">
-            <Check size={16} aria-hidden="true" /> Verified.
-          </p>
-        ) : (
-          <EvidenceForm projectId={projectId} stageId={stageId} />
-        )
-      ) : (
-        <button
-          type="button"
-          className="button primary start-btn done-btn"
-          onClick={onDone}
-          disabled={done}
-        >
-          <Check size={18} aria-hidden="true" /> {done ? "Done" : "I did it"}
-        </button>
-      )}
-    </section>
-  );
-}
-
-function CommandLine({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="command-line">
-      <code>{text}</code>
-      <button
-        type="button"
-        className="button ghost small"
-        aria-label={`Copy: ${text}`}
-        onClick={() => {
-          void navigator.clipboard?.writeText(text).then(() => setCopied(true));
-        }}
-      >
-        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-        {copied ? "Copied" : "Copy"}
-      </button>
-    </div>
-  );
-}
-
 function PlanCard({ onReady }: { onReady: () => void }) {
   return (
     <section className="panel stack-sm plan-card">
@@ -538,7 +377,7 @@ function FocusTimer() {
   if (mode === "break")
     return (
       <span className="timer-chip break" role="alert">
-        Break: stand up and move · {mmss}
+        Stop here: stand up and move · {mmss}
       </span>
     );
   return (

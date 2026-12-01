@@ -552,3 +552,123 @@ body.focus-mode .rail {
 .more-panel[open] > summary {
   margin-bottom: 14px;
 }
+
+/* ---------- Session: the coach's loop ---------- */
+.phase-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.phase-strip li {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.phase-strip li.done {
+  color: var(--done);
+  border-color: rgba(127, 216, 143, 0.4);
+}
+.phase-strip li.here {
+  color: var(--signal);
+  border-color: var(--signal);
+  background: var(--signal-dim);
+}
+.session-clock {
+  align-items: flex-end;
+}
+.card-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+.card-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.answer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.answer-row .num-input {
+  width: 200px;
+}
+.danger-text {
+  color: var(--danger);
+}
+.debug-ladder {
+  border-left: 3px solid var(--danger);
+  padding: 6px 12px;
+  background: rgba(255, 122, 122, 0.06);
+  border-radius: 0 8px 8px 0;
+}
+.debug-ladder ol {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.rung {
+  border-left: 3px solid var(--explain);
+  padding: 4px 12px;
+}
+.rung p {
+  margin: 2px 0 0;
+}
+.rung-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--bg-0);
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.polish-guard {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--explain);
+  margin: 0;
+}
+.recap-lines {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+}
+.recap-lines .ev-input {
+  width: 100%;
+  margin-top: 4px;
+}
+.ledger {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--bg-0);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 12px;
+  white-space: pre-wrap;
+  margin: 0;
+}
+.tips {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.build.session {
+  max-width: 1100px;
+}
+.session .build-card {
+  max-width: 760px;
+}

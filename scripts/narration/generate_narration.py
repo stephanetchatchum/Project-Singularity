@@ -126,7 +126,7 @@ def main() -> int:
         guide = json.loads((ROOT / "src" / "content" / "build" / f"{pid}.json").read_text(encoding="utf-8"))
         first = "pc" if pid == "computer" else "0"
         steps = [(first, st) for st in guide["setup"]]
-        steps += [(sid, st) for sid, lst in guide["stages"].items() for st in lst]
+        steps += [(sid, st) for sid, stage in guide["stages"].items() for st in stage["steps"]]
         lines = [(f"{sid}.{st['id']}", step_speech(st)) for sid, st in steps]
         folder = f"build-{pid}"
     elif args.target.startswith("spec:"):

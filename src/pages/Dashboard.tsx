@@ -50,7 +50,7 @@ export function Dashboard() {
       <section className="panel mission">
         <div className="stack-sm">
           <span className="eyebrow">
-            Or just listen · Level {nextProject.level} · {next.prepares}
+            Just listening today? · Level {nextProject.level} · {next.prepares}
           </span>
           <h2>{next.title}</h2>
           <p className="muted">{next.minutes} min listening, then one small task.</p>
@@ -154,17 +154,20 @@ function NextStepHero({ projectId }: { projectId: string }) {
     <section className="panel next-hero mission">
       <div className="stack-sm">
         <span className="eyebrow">
-          <Hammer size={12} aria-hidden="true" /> Your next step · P{meta.number} {meta.shortName} ·{" "}
-          {where}
+          <Hammer size={12} aria-hidden="true" /> Today's session · P{meta.number} {meta.shortName}{" "}
+          · {where}
         </span>
-        <h2>{step.title}</h2>
+        <h2>Next: {step.title}</h2>
         <p className="muted">
-          Step {pos.stepIndex + 1} of {stage.steps.length} · about {step.minutes} min. One step on
-          screen, with the commands and what you should see.
+          20 to 30 minutes: warm-up, one idea, one experiment, a few build steps, check, commit,
+          recap. Then stop.
         </p>
+        <Link to={`/build/${projectId}`} className="small-link">
+          Or work through the steps without a session
+        </Link>
       </div>
-      <Link to={`/build/${projectId}`} className="button primary start-btn">
-        Start this step <ArrowRight size={18} aria-hidden="true" />
+      <Link to={`/session/${projectId}`} className="button primary start-btn">
+        Start session <ArrowRight size={18} aria-hidden="true" />
       </Link>
     </section>
   );
