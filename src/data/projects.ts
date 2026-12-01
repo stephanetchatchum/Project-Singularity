@@ -11,7 +11,10 @@ export type ProjectStatus = "completed" | "in-progress" | "planned";
 
 export interface ProjectMeta {
   id: string;
+  /** Project number in the academy: 1 = easiest, 8 = hardest (renumbered 2026-12-01). */
   number: number;
+  /** Number used before 2026-12-01, and inside the original spec documents. */
+  previousNumber: number;
   title: string;
   /** Two-word label for compact views. */
   shortName: string;
@@ -40,6 +43,7 @@ export const PROJECTS: readonly ProjectMeta[] = [
     levelWhy: "Python and RK4 you already know; Newton's gravity.",
     shortName: "Slingshot",
     number: 1,
+    previousNumber: 1,
     title: "3D Gravitational Slingshot",
     goal: "Aim a probe past a moving planet and steal its speed to reach a target.",
     specFiles: ["P1_3D_Slingshot_Game.docx"],
@@ -53,7 +57,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
     level: 4,
     levelWhy: "One equation and your RK4, but a harder idea: bent light.",
     shortName: "Black hole",
-    number: 2,
+    number: 4,
+    previousNumber: 2,
     title: "Black Hole Ray Tracer",
     goal: "Follow light backwards from every pixel and bend it with RK4 to see a black hole.",
     specFiles: ["P2_BlackHole_RayTracer.md", "P2_Black_Hole_Ray_Tracer.docx"],
@@ -67,7 +72,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
     level: 5,
     levelWhy: "Many physics pieces at once. The P3 spec reuses your RK4 from P2.",
     shortName: "Orbit launch",
-    number: 3,
+    number: 5,
+    previousNumber: 3,
     title: "Rocket Launch to Orbit",
     goal: "Fly a rocket from the ground into a stable circular orbit 200 km up.",
     specFiles: ["P3_Rocket_Launch_To_Orbit.md"],
@@ -81,7 +87,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
     level: 6,
     levelWhy: "Control theory, then reinforcement learning.",
     shortName: "AI pilot",
-    number: 4,
+    number: 6,
+    previousNumber: 4,
     title: "AI Pilot: Rocket Landing",
     goal: "Land a rocket softly, first with a hand-written pilot, then with a learning agent.",
     specFiles: ["P4_AI_Pilot_Rocket_Landing.md"],
@@ -95,7 +102,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
     level: 3,
     levelWhy: "Simple physics (Coulomb's law), but a new language: JavaScript and Three.js.",
     shortName: "EM field",
-    number: 5,
+    number: 3,
+    previousNumber: 5,
     title: "3D Electromagnetic Field Visualizer",
     goal: "Place charges in 3D and watch the electric field change, in a full-stack web app.",
     specFiles: ["P5_EM_Field_Visualizer_Build_Guide.pdf"],
@@ -109,7 +117,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
     level: 8,
     levelWhy: "A new language (C++), Navier–Stokes, memory and parallel computing.",
     shortName: "Fluid C++",
-    number: 6,
+    number: 8,
+    previousNumber: 6,
     title: "3D Fluid Simulator in C++",
     goal: "Make smoke swirl and rise in 3D around obstacles, and render it as a video.",
     specFiles: ["P6_3D_Fluid_Simulator_CPP.md"],
@@ -124,6 +133,7 @@ export const PROJECTS: readonly ProjectMeta[] = [
     levelWhy: "A new language (Julia), partial differential equations, then neural networks.",
     shortName: "Heat & wave",
     number: 7,
+    previousNumber: 7,
     title: "Heat and Wave Solver + Neural Surrogate",
     goal: "Solve heat and wave equations in Julia, then train a network that predicts them instantly.",
     specFiles: ["P7_Julia_PDE_Neural_Surrogate.md"],
@@ -137,7 +147,8 @@ export const PROJECTS: readonly ProjectMeta[] = [
     level: 2,
     levelWhy: "Light maths (one ratio, NDVI), but new tools: STAC, xarray, Docker.",
     shortName: "Earth obs.",
-    number: 8,
+    number: 2,
+    previousNumber: 8,
     title: "Earth Observation Pipeline",
     goal: "Measure vegetation health over Rwanda from real Sentinel-2 images, over time.",
     specFiles: ["P8_Earth_Observation_Pipeline__source_labelled_Project5.md"],
