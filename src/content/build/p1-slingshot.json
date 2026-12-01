@@ -29,11 +29,16 @@
       ],
       "see": "(.venv) at the start of the prompt.",
       "hints": [
-        "If python is not found, try py instead of python.",
+        "If python is not found, finish “Set up your computer” first.",
         "Each new Git Bash window needs the activate line again. (.venv) tells you it is on."
       ],
       "why": "The environment keeps this project's packages separate from every other project.",
-      "minutes": 3
+      "minutes": 3,
+      "unix": [
+        "python3 -m venv .venv",
+        "source .venv/bin/activate",
+        "printf \".venv/\\n__pycache__/\\n\" > .gitignore"
+      ]
     },
     {
       "id": "install",

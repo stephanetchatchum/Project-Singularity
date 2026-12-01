@@ -10,6 +10,7 @@
 import { SPECS, type SpecStage } from "../specs/specs";
 import { PROJECTS, type ProjectMeta } from "../data/projects";
 import p1 from "../content/build/p1-slingshot.json";
+import computer from "../content/build/computer.json";
 
 export interface BuildStep {
   /** Unique inside its stage. */
@@ -22,8 +23,14 @@ export interface BuildStep {
   see?: string;
   /** Hide `see` until he asks: it is the answer to a paper exercise. */
   reveal?: boolean;
-  /** Terminal commands, one per line, each copyable. */
+  /** Terminal commands for Windows (Git Bash), one per line, each copyable. */
   commands?: string[];
+  /** Mac/Linux versions, when they differ. */
+  unix?: string[];
+  /** Mac/Linux version of the task text, when it differs. */
+  unixTask?: string;
+  /** A short list shown under the task (e.g. rules). */
+  list?: string[];
   /** Increasing help. The last hint is never finished code. */
   hints?: string[];
   /** Background, kept short. */
@@ -93,6 +100,11 @@ function genericSetup(meta: ProjectMeta): BuildStep[] {
         commands: [
           "python -m venv .venv",
           "source .venv/Scripts/activate",
+          'printf ".venv/\\n__pycache__/\\n" > .gitignore',
+        ],
+        unix: [
+          "python3 -m venv .venv",
+          "source .venv/bin/activate",
           'printf ".venv/\\n__pycache__/\\n" > .gitignore',
         ],
         see: "(.venv) at the start of the prompt.",
@@ -196,6 +208,14 @@ function closing(meta: ProjectMeta, stage: SpecStage): BuildStep[] {
   return steps;
 }
 
+/** Stage id of the one-time computer set-up, shared by every project. */
+export const COMPUTER_STAGE = "pc";
+
+/** The once-only computer set-up: the same steps at the start of every project. */
+export function computerSteps(): BuildStep[] {
+  return (computer.setup as AuthoredStep[]).map((s) => doStep({ ...s, recorded: true }));
+}
+
 /** The whole guide for a project: set-up, then every spec stage in order. */
 export function buildGuide(projectId: string): BuildStage[] {
   const meta = PROJECTS.find((p) => p.id === projectId);
@@ -205,7 +225,10 @@ export function buildGuide(projectId: string): BuildStage[] {
   const setup = authored
     ? authored.setup.map((s) => doStep({ ...s, recorded: true }))
     : genericSetup(meta);
-  const stages: BuildStage[] = [{ id: "0", title: "Set up", steps: setup }];
+  const stages: BuildStage[] = [
+    { id: COMPUTER_STAGE, title: "Set up your computer", steps: computerSteps() },
+    { id: "0", title: "Set up the project", steps: setup },
+  ];
   for (const stage of spec.stages) {
     const written = authored?.stages[stage.id];
     const work = written
@@ -256,8 +279,20 @@ export function nextPosition(
   return null;
 }
 
+/** Commands for the chosen system. */
+export function commandsFor(step: BuildStep, os: Os): string[] {
+  return (os === "unix" && step.unix) || step.commands || [];
+}
+
+/** Task text for the chosen system. */
+export function taskFor(step: BuildStep, os: Os): string {
+  return (os === "unix" && step.unixTask) || step.task;
+}
+
+export type Os = "win" | "unix";
+
 /** Spoken text for a step: title, task, and what he should see (never a hidden answer). */
-export function stepSpeech(step: BuildStep): string {
+export function stepSpeech(step: BuildStep, os: Os = "win"): string {
   const see = step.see && !step.reveal ? `You should see: ${step.see}` : "";
-  return [step.title + ".", step.task, see].filter(Boolean).join(" ");
+  return [step.title + ".", taskFor(step, os), ...(step.list ?? []), see].filter(Boolean).join(" ");
 }
