@@ -54,6 +54,14 @@ def spoken_lines(lesson: dict) -> list[tuple[str, str]]:
 RULES = json.loads((ROOT / "src" / "content" / "pronunciation.json").read_text(encoding="utf-8"))["rules"]
 
 
+def step_speech(step: dict) -> str:
+    """Same text as stepSpeech() in src/build/guide.ts, so the clip matches."""
+    parts = [step["title"] + ".", step["task"]]
+    if step.get("see") and not step.get("reveal"):
+        parts.append(f"You should see: {step['see']}")
+    return " ".join(parts)
+
+
 def for_speech(text: str) -> str:
     """Same pronunciation rules as the app (src/content/pronunciation.json)."""
     for pattern, say in RULES:
@@ -113,6 +121,13 @@ def main() -> int:
         lab = json.loads((ROOT / "src" / "content" / "lab.json").read_text(encoding="utf-8"))
         lines = [(e["id"], e["intro"]) for e in lab["experiments"]]
         folder = "lab"
+    elif args.target.startswith("build:"):
+        pid = args.target[6:]
+        guide = json.loads((ROOT / "src" / "content" / "build" / f"{pid}.json").read_text(encoding="utf-8"))
+        steps = [("0", st) for st in guide["setup"]]
+        steps += [(sid, st) for sid, lst in guide["stages"].items() for st in lst]
+        lines = [(f"{sid}.{st['id']}", step_speech(st)) for sid, st in steps]
+        folder = f"build-{pid}"
     elif args.target.startswith("spec:"):
         pid = args.target[5:]
         spec = json.loads((SPEC_DIR / f"{pid}.json").read_text(encoding="utf-8"))

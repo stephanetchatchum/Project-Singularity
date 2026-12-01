@@ -70,14 +70,19 @@ describe("reset button", () => {
 });
 
 describe("spec issues", () => {
-  it("keeps the rocket issues open until Stephane decides", () => {
+  it("keeps every issue open until Stephane decides", () => {
     expect(SPEC_ISSUES.map((i) => [i.id, i.status])).toEqual([
+      ["ISSUE-P1-01", "open"],
       ["ISSUE-P5-01", "open"],
       ["ISSUE-P6-01", "open"],
     ]);
   });
 
   it("states numbers that are actually correct", () => {
+    // P1: 0.447 is below the circular speed sqrt(0.2), so the orbit is an ellipse.
+    const ratio = (0.447 / Math.sqrt(0.2)) ** 2;
+    const closest = (5 * ratio) / (2 - ratio);
+    expect(5 - closest).toBeGreaterThan(0.009);
     // P3: sqrt(2) x 7,788 vs escape speed from the surface radius
     const mu = 3.986e14;
     const R = 6.371e6;

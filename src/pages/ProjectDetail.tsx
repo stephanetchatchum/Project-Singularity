@@ -81,6 +81,9 @@ export function ProjectDetail() {
               label="Listen to the overview"
             />
           )}
+          <Link to={`/build/${projectId}`} className="button primary">
+            Build it step by step
+          </Link>
           {focus?.project.id === projectId && focus.chosen ? (
             <span className="ok-text small">Your current project</span>
           ) : (

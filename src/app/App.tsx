@@ -10,6 +10,7 @@ import { Review } from "../pages/Review";
 import { Studio } from "../pages/Studio";
 import { LessonPage } from "../pages/Lesson";
 import { System } from "../pages/System";
+import { Build } from "../pages/Build";
 
 // Hash routing keeps every page reachable offline from the single cached index.html.
 const router = createHashRouter([
@@ -27,6 +28,7 @@ const router = createHashRouter([
       { path: "/progress", element: <Progress /> },
       { path: "/review", element: <Review /> },
       { path: "/system", element: <System /> },
+      { path: "/build/:projectId", element: <Build /> },
     ],
   },
 ]);

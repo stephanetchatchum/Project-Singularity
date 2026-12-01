@@ -1,21 +1,21 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router-dom";
-import { Play, Check, Hammer, Trophy } from "lucide-react";
+import { Play, Check, Hammer, Trophy, ArrowRight } from "lucide-react";
 import { lessonsInOrder } from "../lessons/registry";
 import { db } from "../data/db";
 import { PROJECTS, PROJECTS_BY_LEVEL } from "../data/projects";
-import { SPECS } from "../specs/specs";
 import { SPEC_ISSUES } from "../data/specIssues";
 import { JourneyMap } from "../components/JourneyMap";
 import { RevisitCard } from "../components/RevisitCard";
 import { nextLesson } from "../progress/focus";
 import { ProjectPicker } from "../components/ProjectPicker";
 import { useFocusProject } from "../data/focus";
+import { buildGuide, nextPosition } from "../build/guide";
+import { useBuildProgress } from "../build/progress";
 
 /** Mission control: one session to press play on, one build step, and the path. */
 export function Dashboard() {
   const states = useLiveQuery(() => db.projectState.toArray(), []);
-  const stages = useLiveQuery(() => db.stageState.toArray(), []);
   const runs = useLiveQuery(() => db.lessonRuns.toArray(), []);
   const lastWin = useLiveQuery(
     () =>
@@ -36,28 +36,21 @@ export function Dashboard() {
   const nextProject = PROJECTS.find((p) => p.id === next.projectId)!;
   const openIssues = SPEC_ISSUES.filter((i) => i.status === "open");
 
-  // Next build step: the chosen project (or the easiest unfinished), its first stage not done.
-  const isDone = (pid: string, sid: string) =>
-    (stages ?? []).some((s) => s.projectId === pid && s.stageId === sid && s.status === "done");
+  // Build: the chosen project, or the easiest unfinished one.
   const buildProject =
     focus?.project ??
     PROJECTS_BY_LEVEL.find((p) => states?.find((s) => s.id === p.id)?.status !== "completed");
-  const buildStage =
-    buildProject && SPECS[buildProject.id].stages.find((s) => !isDone(buildProject.id, s.id));
 
   return (
     <div className="stack">
-      <header className="stack-sm">
-        <span className="eyebrow">Mission control</span>
-        <h1>Good to see you, Stephane.</h1>
-      </header>
+      {buildProject && <NextStepHero projectId={buildProject.id} />}
 
       <ProjectPicker />
 
       <section className="panel mission">
         <div className="stack-sm">
           <span className="eyebrow">
-            Next session · Level {nextProject.level} · {next.prepares}
+            Or just listen · Level {nextProject.level} · {next.prepares}
           </span>
           <h2>{next.title}</h2>
           <p className="muted">{next.minutes} min listening, then one small task.</p>
@@ -74,22 +67,6 @@ export function Dashboard() {
       </section>
 
       <div className="grid-2">
-        {buildProject && buildStage && (
-          <section className="panel stack-sm">
-            <span className="eyebrow">
-              <Hammer size={12} aria-hidden="true" /> Next build step · P{buildProject.number}{" "}
-              {buildProject.shortName}
-            </span>
-            <h3>
-              P{buildProject.number} · {buildProject.stageUnit === "phase" ? "Phase" : "Stage"}{" "}
-              {buildStage.id}: {buildStage.title}
-            </h3>
-            {buildStage.doneWhen && <p className="small muted">Done when: {buildStage.doneWhen}</p>}
-            <Link to={`/projects/${buildProject.id}`} className="small-link">
-              Open the roadmap
-            </Link>
-          </section>
-        )}
         <section className="panel stack-sm">
           <span className="eyebrow">
             <Trophy size={12} aria-hidden="true" /> Latest milestone
@@ -134,5 +111,48 @@ export function Dashboard() {
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * The one thing to do now: the exact next build step, with one button.
+ * Everything else on this page is optional.
+ */
+function NextStepHero({ projectId }: { projectId: string }) {
+  const meta = PROJECTS.find((p) => p.id === projectId)!;
+  const progress = useBuildProgress(projectId);
+  if (!progress) return <section className="panel next-hero muted">Loading…</section>;
+  const guide = buildGuide(projectId);
+  const pos = nextPosition(guide, progress.doneSteps, progress.doneStages);
+  const unit = meta.stageUnit === "phase" ? "Phase" : "Stage";
+  if (!pos)
+    return (
+      <section className="panel next-hero stack-sm">
+        <span className="eyebrow">
+          Project {meta.number} · {meta.shortName}
+        </span>
+        <h2>Built and verified. Pick another project below.</h2>
+      </section>
+    );
+  const stage = guide[pos.stageIndex];
+  const step = stage.steps[pos.stepIndex];
+  const where = stage.id === "0" ? "Set up" : `${unit} ${stage.id}: ${stage.title}`;
+  return (
+    <section className="panel next-hero mission">
+      <div className="stack-sm">
+        <span className="eyebrow">
+          <Hammer size={12} aria-hidden="true" /> Your next step · P{meta.number} {meta.shortName} ·{" "}
+          {where}
+        </span>
+        <h2>{step.title}</h2>
+        <p className="muted">
+          Step {pos.stepIndex + 1} of {stage.steps.length} · about {step.minutes} min. One step on
+          screen, with the commands and what you should see.
+        </p>
+      </div>
+      <Link to={`/build/${projectId}`} className="button primary start-btn">
+        Start this step <ArrowRight size={18} aria-hidden="true" />
+      </Link>
+    </section>
   );
 }
