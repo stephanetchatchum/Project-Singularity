@@ -179,7 +179,7 @@ stages = {
                 "task": "A circle needs speed squared ÷ r to equal the pull. Work out the speed that keeps the probe on a circle of radius 5.",
                 "expect": {"label": "Circular speed", "value": round(VC, 5), "tol": 0.000005},
                 "reveal": True,
-                "see": f"√(1 ÷ 5) = √0.2 = {VC:.5f}. The spec writes 0.447, which is rounded (open issue ISSUE-P1-01).",
+                "see": f"√(1 ÷ 5) = √0.2 = {VC:.5f}. The starting-numbers table rounds it to 0.447; the Stage 1 check uses the exact value.",
                 "rungs": [
                     "Which two things must be equal for a circle?",
                     "v² ÷ r = G × M ÷ r². Multiply both sides by r.",
@@ -199,7 +199,7 @@ stages = {
                     "Six numbers: position x, y, z then velocity x, y, z.",
                     "Loop 7,000 times: state = rk4_step(state, dt, bodies), then distance = norm of the first three numbers. Keep the largest change.",
                 ],
-                "why": "With 0.447 instead of √0.2 the drift is about 0.0095, from the rounding, not from your code.",
+                "why": "With the rounded 0.447 the drift would be about 0.0095, from the rounding, not from your code. That is why the spec uses √0.2.",
                 "minutes": 6,
             },
             {

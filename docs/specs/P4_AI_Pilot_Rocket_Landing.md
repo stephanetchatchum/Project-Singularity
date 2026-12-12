@@ -25,12 +25,13 @@ A flat 2D world. The rocket has a position (x, y), a velocity (vx, vy), a tilt a
 KEY NUMBERS
 * Free fall from a height h: speed v = sqrt(2 × g × h) and time t = sqrt(2 × h / g). From 1,000 m, v = 140 m/s and t = 14.3 s.
 * Thrust-to-weight ratio: T / (m × g). With a ratio of 3, the engine gives 3 g of acceleration, and the net slowing acceleration is 2 g = 19.62 m/s².
-* Stopping distance with full thrust: d = v² / (2 × a_net). From 140 m/s, with a_net = 19.62, d = 500 m. So the suicide burn starts at 500 m.
+* Stopping distance with full thrust: d = v² / (2 × a_net). From 140 m/s, with a_net = 19.62, d = 500 m. That is the burn height for a rocket already falling at 140 m/s. For a drop from 1,000 m the burn starts lower, at about 333 m (hand-check 2b). (Corrected 12 Dec 2026, ISSUE-P6-01.)
 * A soft landing (my rule): vertical speed below 2 m/s, tilt below 5°, sideways speed below 2 m/s, and within 5 m of the pad centre.
 
 HAND-CHECKS (on paper, before any code)
 1. Free fall. From 1,000 m: v = 140.07 m/s and t = 14.28 s.
 2. Stopping distance. With thrust-to-weight 3 and v = 140 m/s: d = 500 m.
+2b. Burn height for a drop from 1,000 m. The burn starts where the fall speed equals the stopping speed: 2 × g × (1,000 - h) = 2 × (2g) × h, so h = 333 m. There the speed is 114 m/s and the burn lasts 5.8 s. (Added 12 Dec 2026, ISSUE-P6-01.)
 3. Burn time. t_burn = v / a_net = 140 / 19.62 = 7.1 s.
 4. Fuel cost. Mass flow = thrust / ve. I check that 7.1 s of burn fits in my fuel.
 5. Landing rule. Write down the soft-landing numbers above as the pass/fail test.
@@ -39,7 +40,7 @@ BUILD STAGES (tick a stage only when its "Done when" is true; commit after every
 * Stage 1: The world, no pilot. A rocket starts at 1,000 m and falls with no engine. Draw it with Matplotlib. Done when: it hits the ground at 14.3 s with a speed of 140 m/s (hand-check 1).
 * Stage 2: Add the engine. Thrust, mass loss and the tilt. Reuse my step_RK4. Done when: a constant 3 g thrust makes the rocket go up, and fuel runs out at the expected time.
 * Stage 3: Draw the flight live. An animation (Matplotlib FuncAnimation) with the rocket as a rectangle, a flame when the engine is on, and a pad. Done when: I can watch a flight and see speed, height and fuel on screen.
-* Stage 4: Hand-written pilot 1 (vertical only). Free fall, then full thrust at the height from hand-check 2. Done when: the rocket lands softly from 1,000 m in a straight drop.
+* Stage 4: Hand-written pilot 1 (vertical only). Free fall, then full thrust at the height from hand-check 2b. Done when: the rocket lands softly from 1,000 m in a straight drop.
 * Stage 5: Hand-written pilot 2 (PD controller). A controller that sets the thrust to follow a target speed that shrinks with height. Done when: it lands softly from 10 different starting heights and speeds, and I print the success rate.
 * Stage 6: Add tilt and sideways motion. Start 100 m off to the side with a small tilt. A second PD controller steers the tilt using the gimbal. Done when: the rocket lands on the pad with the soft-landing rule, from 20 random starts.
 * Stage 7: Wrap it as a Gymnasium environment. reset() puts the rocket at a random start. step(action) moves it by one small time step and returns the observation, the reward, and whether the episode is over. Done when: a random pilot runs for many episodes without errors, and gymnasium's environment checker passes.
@@ -66,7 +67,7 @@ Search YouTube for: "Nicholas Renotte reinforcement learning Stable Baselines3 t
 FINISH CHECKLIST
 * The landing GIF and the learning curve in the README
 * The comparison table: hand-written pilot against the learning agent
-* The three checks: 140 m/s fall speed, the 500 m burn height, the 80% success rate
+* The three checks: 140 m/s fall speed, the 333 m burn height for a 1,000 m drop, the 80% success rate
 * A line saying what is simplified: 2D world, flat ground, constant gravity, no air, a simple engine
 * Repo pinned on my GitHub profile
 
@@ -86,7 +87,7 @@ PROFESSIONAL WORKFLOW (strict, from day one)
 * Commit messages: Conventional Commits (feat:, fix:, docs:, test:, refactor:, chore:), short and in present tense.
 * One code style for the whole project: Ruff (lint + format) set up in Stage 1, PEP 8, 4 spaces, type hints on every function, snake_case for variables and functions, UPPER_SNAKE_CASE for constants, a virtual environment, and requirements.txt.
 * Comments: a short docstring on every function (what it does, inputs with units, output). Above each physics step, a one-line comment naming the formula. Explain WHY, not what.
-* Tests: pytest. Each hand-check becomes a test (free fall gives 140 m/s from 1,000 m, the burn height is 500 m, the soft-landing rule is correct, the environment passes the checker). A stage is only ticked when its test passes.
+* Tests: pytest. Each hand-check becomes a test (free fall gives 140 m/s from 1,000 m, the burn height is 333 m for a 1,000 m drop, the soft-landing rule is correct, the environment passes the checker). A stage is only ticked when its test passes.
 * Folder structure: src/lander/ (rk4.py, world.py, pilots.py, env.py, train.py, plotting.py), tests/, docs/ (pictures, hand-checks), scripts/, models/ (git-ignored), README.md, .gitignore, pyproject.toml, requirements.txt.
 * Keep units clean. SI units in all code. Radians inside the code. Convert to degrees only for display.
 

@@ -88,10 +88,10 @@ describe("spec structure", () => {
     }
   });
 
-  it("keeps the P4 burn height exactly as written (ISSUE-P6-01 is open)", () => {
+  it("carries the approved burn-height fix (ISSUE-P6-01)", () => {
     const s = SPECS["p4-ai-pilot"].sections.find((x) => x.heading === "KEY NUMBERS")!;
     expect(
-      s.items.some((i) => "text" in i && i.text.includes("So the suicide burn starts at 500 m.")),
+      s.items.some((i) => "text" in i && i.text.includes("at about 333 m (hand-check 2b)")),
     ).toBe(true);
   });
 });
