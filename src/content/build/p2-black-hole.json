@@ -1,0 +1,426 @@
+{
+  "projectId": "p2-black-hole",
+  "setup": [],
+  "stages": {
+    "1": {
+      "primer": {
+        "idea": "u = 1/r turns the path of light into a wave equation, the same shape as your spring.",
+        "example": "Spring: x'' = −x. Light in flat space: u'' = −u. Same code, different letters.",
+        "question": {
+          "prompt": "In flat space, u = sin(φ) ÷ b. Where is u biggest, so the ray is closest?",
+          "options": [
+            "φ = 0",
+            "φ = π/2",
+            "φ = π"
+          ],
+          "correct": 1,
+          "why": "sin is largest at π/2: the ray is closest halfway, at r = b."
+        }
+      },
+      "steps": [
+        {
+          "id": "paper-flat",
+          "title": "Paper: flat space",
+          "task": "Hand-check 1: u = sin(φ) ÷ b with b = 10. At which φ does u return to 0? (Answer in radians.)",
+          "minutes": 4,
+          "see": "At φ = π = 3.1416. The bend φ − π is exactly 0.",
+          "expect": {
+            "label": "φ where u returns to 0",
+            "value": 3.1416,
+            "tol": 0.0005
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-flat",
+          "title": "Test flat space first",
+          "task": "tests/test_rays.py: trace_ray(b=10, dphi=0.001, bend_on=False) returns (status, phi_end); assert status == 'escaped' and abs(phi_end − π) < 0.001. Run pytest; it fails.",
+          "minutes": 6,
+          "see": "1 failed.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "trace",
+          "title": "Write trace_ray()",
+          "task": "src/blackhole/rays.py: state (u, du/dφ), your step_RK4, acceleration −u (+3u² only when bend_on). Start u = 0, du/dφ = 1/b. Stop when u goes back below 0 (escaped) or reaches 0.5 (fell in), or after a maximum number of steps.",
+          "minutes": 12,
+          "see": "The test passes.",
+          "commands": [
+            "pytest"
+          ],
+          "rungs": [
+            "What plays 'position' and 'velocity' here?",
+            "Position is u, velocity is du/dφ, and the 'time' is φ.",
+            "Loop: state = step_RK4(state, dphi); phi += dphi; check u < 0 → escaped, u ≥ 0.5 → fell in.",
+            "def accel(u, bend_on):\n    return -u + (3 * u**2 if bend_on else 0.0)"
+          ],
+          "pytest": 2
+        },
+        {
+          "id": "draw",
+          "title": "Draw the straight line",
+          "task": "Keep the (u, φ) pairs and plot x = cos φ ÷ u, y = sin φ ÷ u (skip u = 0). Add a dot at the centre.",
+          "minutes": 8,
+          "see": "A straight line passing 10 from the centre. That is the Done-when."
+        }
+      ]
+    },
+    "2": {
+      "experiment": {
+        "dial": "The step size dφ, near the shadow (trap: steps too big near b = 5.2).",
+        "setup": "Trace b = 5.3 with the bend on, once with dφ = 0.01 and once with 0.001. Print both bends.",
+        "predict": "With dφ = 0.001, what bend does b = 5.3 give (radians)?",
+        "answer": {
+          "label": "Bend for b = 5.3",
+          "value": 3.558,
+          "tol": 0.01
+        },
+        "meaning": "My run: 3.558 rad. If the two step sizes disagree in the second decimal, the bigger step is too big.",
+        "commands": [
+          "pytest -s"
+        ]
+      },
+      "steps": [
+        {
+          "id": "paper-weak",
+          "title": "Paper: the weak bend",
+          "task": "Hand-check 2: far rays bend by about 4 ÷ b radians. Work it out for b = 100, in radians.",
+          "minutes": 4,
+          "see": "4 ÷ 100 = 0.04 rad (2.3°). The full equation gives a little more: about 0.041.",
+          "expect": {
+            "label": "Weak bend for b = 100",
+            "value": 0.04,
+            "tol": 0.0005
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-bend",
+          "title": "Test the three rays first",
+          "task": "Assert: b = 100 bends by 0.041 (within 0.0005); b = 5.0 falls in; b = 5.3 escapes with a bend above 3. Run pytest; it fails until the bend is on.",
+          "minutes": 6,
+          "see": "Failures for the new tests.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "bend",
+          "title": "Switch the bend on",
+          "task": "Add the 3u² term. Bend = φ_end − π. Run pytest.",
+          "minutes": 10,
+          "see": "All pass. My run: 0.0412 for b = 100, 3.56 for b = 5.3.",
+          "commands": [
+            "pytest"
+          ],
+          "rungs": [
+            "When the ray escapes, how much did it turn beyond a straight line?",
+            "A straight line sweeps φ = π. Anything beyond is the bend.",
+            "Find the exact crossing by interpolating the last step where u changed sign, then subtract π."
+          ],
+          "pytest": 5
+        }
+      ]
+    },
+    "3": {
+      "steps": [
+        {
+          "id": "fan",
+          "title": "Trace 30 rays",
+          "task": "b from 4 to 8 (np.linspace), bend on. Keep each path.",
+          "minutes": 6,
+          "see": "30 paths in a list."
+        },
+        {
+          "id": "plot",
+          "title": "Draw the fan",
+          "task": "Plot every path in x, y, with circles at r = 2 (filled black) and r = 3 (dashed), equal axis scale.",
+          "minutes": 10,
+          "see": "Rays near b = 5.2 wrap around; rays below 5.19 end at the black circle. That is the Done-when.",
+          "rungs": [
+            "Why does the picture look squashed?",
+            "Matplotlib stretches axes unless you ask for equal scale.",
+            "ax.set_aspect('equal'); plt.Circle((0, 0), 2, color='k')."
+          ]
+        },
+        {
+          "id": "save",
+          "title": "Save the README picture",
+          "task": "Save it to docs/fan.png.",
+          "minutes": 2,
+          "see": "A PNG you can open."
+        }
+      ]
+    },
+    "4": {
+      "steps": [
+        {
+          "id": "paper-shadow",
+          "title": "Paper: the shadow edge",
+          "task": "b = 3 × √3. Work it out to three decimals.",
+          "minutes": 4,
+          "see": "5.196.",
+          "expect": {
+            "label": "Shadow edge b",
+            "value": 5.196,
+            "tol": 0.0005
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-shadow",
+          "title": "Test the search first",
+          "task": "Assert find_shadow(5.0, 5.4) is within 0.01 of 5.196. Run pytest; it fails.",
+          "minutes": 4,
+          "see": "1 failed.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "bisect",
+          "title": "Write find_shadow() by halving",
+          "task": "Keep lo (falls in) and hi (escapes). Trace the middle; replace lo or hi. Stop when hi − lo < 0.001.",
+          "minutes": 8,
+          "see": "The test passes. My run: 5.19615.",
+          "commands": [
+            "pytest"
+          ],
+          "rungs": [
+            "After one trace of the middle, which half do you keep?",
+            "If the middle falls in, the edge is above it: lo = middle. Otherwise hi = middle.",
+            "while hi - lo > 1e-3: mid = (lo + hi) / 2; ..."
+          ],
+          "pytest": 6
+        }
+      ]
+    },
+    "5": {
+      "steps": [
+        {
+          "id": "paper-camera",
+          "title": "Paper: a camera ray in flat space",
+          "task": "Hand-check 3: camera at r = 50, pixel at α = 30° from the black hole. In flat space, at what φ (degrees) does the ray escape?",
+          "minutes": 4,
+          "see": "180° − 30° = 150°. Also b = 50 × sin 30° = 25, and du/dφ starts at cot 30° ÷ 50 = 0.0346.",
+          "expect": {
+            "label": "Escape angle (degrees)",
+            "value": 150,
+            "tol": 0.5
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-camera",
+          "title": "Test the camera ray first",
+          "task": "Assert camera_ray(r_cam=50, alpha=30°, bend_on=False) escapes at 150° (within 0.1°). Run pytest; it fails.",
+          "minutes": 5,
+          "see": "1 failed.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "camera",
+          "title": "Write camera_ray()",
+          "task": "Start at u = 1/50 with du/dφ from the spec's formula, sign chosen so the ray first moves inward (du/dφ > 0 for α < 90°). Trace until it escapes or falls in.",
+          "minutes": 12,
+          "see": "The test passes.",
+          "commands": [
+            "pytest"
+          ],
+          "rungs": [
+            "Which start values does a camera ray need?",
+            "u = 1/r_cam and du/dφ from (du/dφ)² = 1/b² − u²(1 − 2u).",
+            "Flat space check: with the bend off, du/dφ = cot α ÷ r_cam."
+          ],
+          "pytest": 7
+        },
+        {
+          "id": "direction",
+          "title": "Turn the escape angle into a 3D direction",
+          "task": "With d1 pointing from the black hole to the camera and d2 sideways in the ray's plane, the direction far away is cos φ·d1 + sin φ·d2 (at the escape φ).",
+          "minutes": 8,
+          "see": "For the flat-space test the direction makes 30° with the camera's view axis."
+        }
+      ]
+    },
+    "6": {
+      "steps": [
+        {
+          "id": "paper-disc",
+          "title": "Paper: how big the black disc looks",
+          "task": "Camera at r = 50. The edge of the shadow is the camera angle α where b reaches 5.196: sin α = 5.196 × √(1 − 2/50) ÷ 50. Work out α in degrees.",
+          "minutes": 4,
+          "see": "sin α = 0.1018, α = 5.84°, about 5.8°.",
+          "expect": {
+            "label": "Half-angle (degrees)",
+            "value": 5.8,
+            "tol": 0.05
+          },
+          "reveal": true
+        },
+        {
+          "id": "pixels",
+          "title": "Pixels to angles",
+          "task": "100 × 100 pixels, field of view about 60°. For each pixel make a direction, and its angle α from the direction of the black hole.",
+          "minutes": 8,
+          "see": "An array of α values, smallest at the centre."
+        },
+        {
+          "id": "checker",
+          "title": "Paint a checkerboard sky",
+          "task": "Turn each escape direction into longitude and latitude; colour = (floor(lon / 10°) + floor(lat / 10°)) mod 2. Fell-in pixels are black.",
+          "minutes": 12,
+          "see": "Bend off: a straight checkerboard. Bend on: warped squares and a black disc about 5.8° across the half. That is the Done-when."
+        }
+      ]
+    },
+    "7": {
+      "steps": [
+        {
+          "id": "time-before",
+          "title": "Time the slow way",
+          "task": "Time a 200 × 150 image with one trace per pixel (time.perf_counter).",
+          "minutes": 4,
+          "see": "A number of seconds. Write it down for the README."
+        },
+        {
+          "id": "table",
+          "title": "Build the lookup table",
+          "task": "Trace 2,000 rays with α from 0 to 180° once. Store escape φ (or NaN for fell in).",
+          "minutes": 8,
+          "see": "Two arrays of 2,000 numbers."
+        },
+        {
+          "id": "lookup",
+          "title": "Look up every pixel",
+          "task": "np.interp(alpha_pixels, alpha_table, phi_table) for all pixels at once; NaN becomes black.",
+          "minutes": 10,
+          "see": "800 × 600 in seconds. Compare with Stage 6 side by side: same picture. That is the Done-when.",
+          "why": "Because the black hole is a sphere, the answer depends only on α."
+        }
+      ]
+    },
+    "8": {
+      "steps": [
+        {
+          "id": "paper-disk",
+          "title": "Paper: where the ray hits the disk",
+          "task": "Hand-check 4: camera straight above the disk at r = 50, pixel at α = 10°. Flat space. Where does the ray hit the disk plane?",
+          "minutes": 4,
+          "see": "50 × tan 10° = 8.82 from the centre.",
+          "expect": {
+            "label": "Distance from the centre",
+            "value": 8.82,
+            "tol": 0.005
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-disk",
+          "title": "Test the crossing first",
+          "task": "Assert disk_hit(r_cam=50, alpha=10°, camera above, bend off) returns r ≈ 8.82 (within 0.01). Run pytest; it fails.",
+          "minutes": 5,
+          "see": "1 failed.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "crossing",
+          "title": "Detect the crossing",
+          "task": "At each step compute the 3D position r(cos φ·d1 + sin φ·d2). When its height above the disk plane changes sign between two steps, interpolate the crossing and return its r.",
+          "minutes": 12,
+          "see": "The test passes.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 8
+        },
+        {
+          "id": "ring",
+          "title": "Draw the ring",
+          "task": "Colour pixels whose ray crosses the disk between r = 3 and r = 10.",
+          "minutes": 6,
+          "see": "Bend off, camera above: a perfect ring. That is the Done-when."
+        }
+      ]
+    },
+    "9": {
+      "steps": [
+        {
+          "id": "colour",
+          "title": "Colour by radius",
+          "task": "Map crossing radius 3 → white-yellow, 10 → deep red (a matplotlib colormap such as 'inferno' reversed, or your own).",
+          "minutes": 6,
+          "see": "A glowing ring."
+        },
+        {
+          "id": "tilt",
+          "title": "Look almost edge-on",
+          "task": "Put the camera about 5–10° above the disk plane. Bend on.",
+          "minutes": 8,
+          "see": "The disk's far side appears bent over the top and under the shadow. That is the Done-when."
+        }
+      ]
+    },
+    "10": {
+      "steps": [
+        {
+          "id": "stars",
+          "title": "A star sky",
+          "task": "Random bright dots in longitude/latitude (or a free star-map image) looked up from each escape direction.",
+          "minutes": 10,
+          "see": "Stars near the shadow stretch into arcs. That is the Done-when."
+        }
+      ]
+    },
+    "11": {
+      "steps": [
+        {
+          "id": "frames",
+          "title": "Save the frames",
+          "task": "Move the camera around the black hole in 90 steps; save frames/0000.png onward.",
+          "minutes": 10,
+          "see": "90 pictures."
+        },
+        {
+          "id": "video",
+          "title": "Join them with ffmpeg",
+          "task": "9 frames per second for a 10-second loop.",
+          "minutes": 4,
+          "see": "A 10-second video. That is the Done-when.",
+          "commands": [
+            "ffmpeg -framerate 9 -i frames/%04d.png -c:v libx264 -pix_fmt yuv420p loop.mp4"
+          ]
+        }
+      ]
+    },
+    "12": {
+      "steps": [
+        {
+          "id": "readme",
+          "title": "Write the README",
+          "task": "Hero image, the fan picture, the three checks (150°, 0.041, 5.196) with your numbers, the render times before and after the table, and what is simplified (non-spinning black hole, no redshift, thin disk).",
+          "minutes": 12,
+          "see": "Every finish-checklist line is covered."
+        },
+        {
+          "id": "fresh",
+          "title": "The friend test",
+          "task": "Clone into a new folder and follow only the README.",
+          "minutes": 10,
+          "see": "It runs without help. That is the Done-when."
+        }
+      ]
+    }
+  }
+}

@@ -70,11 +70,11 @@ describe("reset button", () => {
 });
 
 describe("spec issues", () => {
-  it("keeps every issue open until Stephane decides", () => {
+  it("records Stephane's decisions (approved 12 Dec 2026)", () => {
     expect(SPEC_ISSUES.map((i) => [i.id, i.status])).toEqual([
-      ["ISSUE-P1-01", "open"],
-      ["ISSUE-P5-01", "open"],
-      ["ISSUE-P6-01", "open"],
+      ["ISSUE-P1-01", "approved"],
+      ["ISSUE-P5-01", "approved"],
+      ["ISSUE-P6-01", "approved"],
     ]);
   });
 

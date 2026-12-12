@@ -22,9 +22,10 @@ themselves still use their original project numbers.
   - Circular speed at radius 5 is √(1 × 1 ÷ 5) = √0.2 = 0.4472136.
   - 0.447 is 0.05% slow, so the orbit is a slight ellipse. Its closest point is about 4.9905.
   - RK4 with dt = 0.01 for 7,000 steps: largest |distance − 5| is 0.00954 with v = 0.447, and about 1e-13 with v = √0.2.
-- **Possible wording (not applied):** "with speed √0.2 ≈ 0.44721 along y" (or keep 0.447 and loosen the tolerance to 0.01).
+- **Possible wording:** "with speed √0.2 ≈ 0.44721 along y" (or keep 0.447 and loosen the tolerance to 0.01).
+- **Decision (12 Dec 2026):** use √0.2 ≈ 0.44721. Applied to Stage 1 Done when.
 - **Affects:** Stage 1 Done when only. The starting-numbers table's 0.447 is fine as a rounded label.
-- **Status:** open
+- **Status:** approved
 
 ## ISSUE-P5-01 · Hand-check 5 mixes two orbit speeds
 
@@ -34,9 +35,10 @@ themselves still use their original project numbers.
   - 7,788 m/s is the circular speed at 200 km (r = R + 200,000 m).
   - √2 × 7,788 = 11,014 m/s, not 11,186.
   - The circular speed at the surface radius is √(mu / R) = 7,910 m/s, and √2 × 7,910 = 11,186 m/s. That matches the spec's escape speed.
-- **Possible wording (not applied):** "√2 × the circular speed at the surface radius (7,910 m/s) is 11,186 m/s."
+- **Possible wording:** "√2 × the circular speed at the surface radius (7,910 m/s) is 11,186 m/s."
+- **Decision (12 Dec 2026):** use the surface speed 7,910 m/s. Applied to hand-check 5.
 - **Affects:** hand-check 5 only. The key numbers (7,788 and 11,186) are each correct on their own.
-- **Status:** open
+- **Status:** approved
 
 ## ISSUE-P6-01 · Suicide-burn height for a drop from 1,000 m
 
@@ -48,7 +50,8 @@ themselves still use their original project numbers.
   - For a drop from 1,000 m (constant mass, thrust-to-weight 3), the burn must start where the fall speed equals the stopping speed:
     g × (1000 − h) = 2g × h → **h ≈ 333 m**, at a speed of ≈ 114 m/s, with a burn time of ≈ 5.8 s.
 - **Affects:** Stage 4 "Done when" (a soft landing from 1,000 m) cannot be met using the 500 m height from hand-check 2.
-- **Options (not applied):**
+- **Options:**
   1. Keep hand-check 2 as written (it is a valid formula exercise) and add a hand-check for the burn height of a 1,000 m drop (≈ 333 m).
   2. Change the scenario so the rocket starts at 140 m/s downward (for example, a rocket entering the scene already falling).
-- **Status:** open
+- **Decision (12 Dec 2026):** option 1. Added hand-check 2b (333 m, 114 m/s, 5.8 s); Key numbers, Stage 4, the tests line and the finish checklist now point to it.
+- **Status:** approved

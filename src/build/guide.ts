@@ -10,6 +10,13 @@ import { SPECS, type SpecStage } from "../specs/specs";
 import { PROJECTS, type ProjectMeta } from "../data/projects";
 import p1 from "../content/build/p1-slingshot.json";
 import computer from "../content/build/computer.json";
+import p2 from "../content/build/p8-earth-obs.json";
+import p3 from "../content/build/p5-em-field.json";
+import p4 from "../content/build/p2-black-hole.json";
+import p5 from "../content/build/p3-rocket-orbit.json";
+import p6 from "../content/build/p4-ai-pilot.json";
+import p7 from "../content/build/p7-julia-pde.json";
+import p8 from "../content/build/p6-fluid-cpp.json";
 
 /** A number (or a few numbers) a step expects him to type. */
 export interface Expect {
@@ -94,17 +101,28 @@ type AuthoredStep = Omit<BuildStep, "kind" | "minutes" | "recorded"> & { minutes
 interface AuthoredStage {
   primer?: Primer;
   experiment?: Experiment;
+  /** Replaces the stage's steps. Leave empty to keep the spec's own sub-steps. */
   steps: AuthoredStep[];
+  /** Steps that go before the spec's own sub-steps (e.g. a paper check). */
+  before?: AuthoredStep[];
 }
 
 interface AuthoredGuide {
   projectId: string;
+  /** Empty: use the generic project set-up. */
   setup: AuthoredStep[];
   stages: Record<string, AuthoredStage>;
 }
 
 const AUTHORED: Record<string, AuthoredGuide> = {
   [p1.projectId]: p1 as unknown as AuthoredGuide,
+  [p2.projectId]: p2 as unknown as AuthoredGuide,
+  [p3.projectId]: p3 as unknown as AuthoredGuide,
+  [p4.projectId]: p4 as unknown as AuthoredGuide,
+  [p5.projectId]: p5 as unknown as AuthoredGuide,
+  [p6.projectId]: p6 as unknown as AuthoredGuide,
+  [p7.projectId]: p7 as unknown as AuthoredGuide,
+  [p8.projectId]: p8 as unknown as AuthoredGuide,
 };
 
 /** Rung names, in order. */
@@ -356,7 +374,7 @@ export function buildGuide(projectId: string): BuildStage[] {
   const spec = SPECS[projectId];
   if (!meta || !spec) return [];
   const authored = AUTHORED[projectId];
-  const setup = authored
+  const setup = authored?.setup.length
     ? authored.setup.map((s) => doStep({ ...s, recorded: true }))
     : genericSetup(meta);
   const stages: BuildStage[] = [
@@ -365,11 +383,13 @@ export function buildGuide(projectId: string): BuildStage[] {
   ];
   for (const stage of spec.stages) {
     const written = authored?.stages[stage.id];
-    const work = written
+    const before = (written?.before ?? []).map((s) => doStep({ ...s, recorded: true }));
+    const main = written?.steps.length
       ? written.steps.map((s) => doStep({ ...s, recorded: true }))
       : stage.steps?.length
         ? fromSpecSteps(stage)
         : [];
+    const work = main.length ? [...before, ...main] : before;
     stages.push({
       id: stage.id,
       title: stage.title,

@@ -192,7 +192,7 @@
             "tol": 5e-06
           },
           "reveal": true,
-          "see": "√(1 ÷ 5) = √0.2 = 0.44721. The spec writes 0.447, which is rounded (open issue ISSUE-P1-01).",
+          "see": "√(1 ÷ 5) = √0.2 = 0.44721. The starting-numbers table rounds it to 0.447; the Stage 1 check uses the exact value.",
           "rungs": [
             "Which two things must be equal for a circle?",
             "v² ÷ r = G × M ÷ r². Multiply both sides by r.",
@@ -214,7 +214,7 @@
             "Six numbers: position x, y, z then velocity x, y, z.",
             "Loop 7,000 times: state = rk4_step(state, dt, bodies), then distance = norm of the first three numbers. Keep the largest change."
           ],
-          "why": "With 0.447 instead of √0.2 the drift is about 0.0095, from the rounding, not from your code.",
+          "why": "With the rounded 0.447 the drift would be about 0.0095, from the rounding, not from your code. That is why the spec uses √0.2.",
           "minutes": 6
         },
         {
@@ -572,6 +572,407 @@
           },
           "see": "About 50° and about 31°. Mine: 49.9° and 31.1°.",
           "minutes": 8
+        }
+      ]
+    },
+    "5": {
+      "primer": {
+        "idea": "A velocity depends on who is watching. To see it from the planet, subtract the planet's velocity. To go back, add it.",
+        "example": "You walk at 1 m/s on a train moving at 10 m/s. The train sees 1 m/s. The ground sees 11 m/s.",
+        "question": {
+          "prompt": "The planet moves at (0, −0.3). The probe moves at (0.4, −0.3). What does the planet see?",
+          "options": [
+            "(0.4, −0.6)",
+            "(0.4, 0)",
+            "(0.4, −0.3)"
+          ],
+          "correct": 1,
+          "why": "(0.4, −0.3) − (0, −0.3) = (0.4, 0)."
+        }
+      },
+      "experiment": {
+        "dial": "Which side of the planet the probe passes, in your Stage 4 flyby.",
+        "setup": "Run your Stage 4 flyby with b = +0.3004, then with b = −0.3004. Print the turn angle with its sign (use atan2 of the velocity before and after).",
+        "commands": [
+          "pytest -s"
+        ],
+        "predict": "Flipping the side flips what about the turn: its size or its direction?",
+        "answer": {
+          "label": "Turn size in degrees with b = −0.3004",
+          "value": 92.3,
+          "tol": 1.5
+        },
+        "meaning": "Same size, opposite direction. In Stage 5 the side decides whether the planet speeds the probe up or slows it down."
+      },
+      "steps": [
+        {
+          "id": "paper-in",
+          "title": "Paper: the probe as the planet sees it",
+          "task": "Sun off. The planet starts at the origin and moves at (0, −0.3). The probe starts at (−20, 0.3004) with velocity (0.4, −0.3). Work out the probe's velocity seen from the planet, and its speed in the sun's view.",
+          "expect": {
+            "label": "Sun-view speed before the pass",
+            "value": 0.5,
+            "tol": 0.0005
+          },
+          "reveal": true,
+          "see": "Seen from the planet: (0.4, 0), the Stage 4 flyby again. Sun-view speed √(0.4² + 0.3²) = 0.5.",
+          "minutes": 4
+        },
+        {
+          "id": "paper-out",
+          "title": "Paper: the recipe",
+          "task": "Turn (0.4, 0) by −92.3° (clockwise: the planet below pulls the probe down), then add the planet's (0, −0.3) back. Work out the speed after the pass.",
+          "expect": {
+            "label": "Speed after the pass",
+            "value": 0.7,
+            "tol": 0.005
+          },
+          "reveal": true,
+          "see": "Turned: (-0.0157, -0.3997). Plus the planet: (-0.0157, -0.6997). Speed 0.700: from 0.5 to about 0.70, a gain of 0.20.",
+          "rungs": [
+            "Turning by an angle θ: which two numbers do cos θ and sin θ multiply?",
+            "x' = x cos θ − y sin θ, y' = x sin θ + y cos θ.",
+            "With y = 0: x' = 0.4 cos θ, y' = 0.4 sin θ. Then add (0, −0.3)."
+          ],
+          "minutes": 6
+        },
+        {
+          "id": "test-moving",
+          "title": "Test the gain before writing it",
+          "task": "Write test_speed_gain: fly the pass with the planet moving at (0, −0.3). Measure the probe's velocity at the start and when it is back as far from the planet as it started. Assert the final velocity matches the recipe within 2%. Run pytest; it fails until the planet can move in a line.",
+          "red": true,
+          "commands": [
+            "pytest"
+          ],
+          "see": "1 failed, 8 passed.",
+          "minutes": 6
+        },
+        {
+          "id": "line",
+          "title": "Let the planet move in a straight line",
+          "task": "Give the flyby a planet position function for straight-line motion: position = velocity × t. Measure distance from the planet's position at that time. Turn angle: atan2 of the planet-view velocity after, minus before. Run pytest.",
+          "pytest": 9,
+          "commands": [
+            "pytest"
+          ],
+          "see": "9 passed. My run: speed 0.5 in, 0.6997 out; recipe 0.6999.",
+          "rungs": [
+            "Which velocity goes into the recipe: the sun's view or the planet's view?",
+            "The planet's view: subtract the planet's velocity before turning, add it back after.",
+            "Use your Stage 3 time-dependent bodies: one body, position function U × t, mass 0.05."
+          ],
+          "minutes": 12
+        },
+        {
+          "id": "gain",
+          "title": "Print the gain",
+          "task": "Print the speed after minus the speed before. Write it in your README: this is the number your Stage 9 panel must show.",
+          "commands": [
+            "pytest -s"
+          ],
+          "expect": {
+            "label": "Speed gained",
+            "value": 0.2,
+            "tol": 0.005
+          },
+          "see": "About 0.20.",
+          "minutes": 3
+        }
+      ]
+    },
+    "6": {
+      "steps": [
+        {
+          "id": "install",
+          "title": "Install Ursina",
+          "task": "Install the 3D engine and record it.",
+          "commands": [
+            "pip install ursina",
+            "pip freeze > requirements.txt"
+          ],
+          "see": "Successfully installed ursina … If it fails, the spec allows VPython: pip install vpython.",
+          "minutes": 3
+        },
+        {
+          "id": "window",
+          "title": "A window with one sphere",
+          "task": "Make game.py. Create the Ursina app, one yellow sphere for the sun at the origin, and run it.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "A window with a yellow ball.",
+          "rungs": [
+            "Which two lines does every Ursina program need, at the start and the end?",
+            "app = Ursina() first, app.run() last. Entities go in between.",
+            "Entity(model='sphere', color=color.yellow, scale=1) makes the sun."
+          ],
+          "minutes": 6
+        },
+        {
+          "id": "bodies",
+          "title": "Add the planet and the probe",
+          "task": "A blue planet sphere at (5, 0, 0) and a small white probe. Set their positions from your physics state, not by hand.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "Three spheres: big yellow in the middle, blue to the side, a dot for the probe.",
+          "why": "Ursina's y axis points up. Map your physics (x, y, z) to Ursina (x, z, y) and write it down once.",
+          "minutes": 6
+        },
+        {
+          "id": "move",
+          "title": "Step the physics every frame",
+          "task": "Write update(): call rk4_step a few times with dt = 0.01, then copy the new positions to the spheres. Physics stays in physics.py; game.py only reads it.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "The planet circles the sun and the probe moves.",
+          "rungs": [
+            "Where does Ursina call your code once per frame?",
+            "A function named update() in game.py runs every frame.",
+            "Inside it: loop N times state = rk4_step(state, t, dt, bodies); t += dt. Then set probe.position from state."
+          ],
+          "minutes": 10
+        },
+        {
+          "id": "trail",
+          "title": "Draw the path and spin the camera",
+          "task": "Keep the last few hundred probe positions and draw them as a line (a Mesh with mode='line'). Add EditorCamera() so you can spin with the mouse.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "A line behind the probe. Right-drag spins the view; the path looks right from every angle.",
+          "minutes": 10
+        }
+      ]
+    },
+    "7": {
+      "steps": [
+        {
+          "id": "arrow",
+          "title": "Draw the aim arrow",
+          "task": "Show an arrow from the probe's start, pointing along the launch direction, with length proportional to launch speed.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "An arrow at the probe, before launch.",
+          "minutes": 8
+        },
+        {
+          "id": "keys",
+          "title": "Change direction and strength with keys",
+          "task": "In input(key): left/right turn the arrow by 2°, up/down change speed by 0.01, capped at the spec's 0.8.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "The arrow turns and grows; it stops growing at 0.8.",
+          "rungs": [
+            "What two numbers describe the launch?",
+            "An angle and a speed. Velocity = speed × (cos angle, sin angle, 0).",
+            "Store angle and speed; in input(key) change one; redraw the arrow from them."
+          ],
+          "minutes": 8
+        },
+        {
+          "id": "launch",
+          "title": "Launch, pause and fast-forward",
+          "task": "Space sets the probe's velocity from the arrow and starts the physics. P pauses. F runs 5 times as many physics steps per frame (same dt).",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "Space launches. P freezes. F speeds the motion up without changing the path.",
+          "why": "Fast-forward must add steps, not enlarge dt, or the path changes (the trust test in Stage 10).",
+          "minutes": 10
+        },
+        {
+          "id": "ten",
+          "title": "Ten launches in a row",
+          "task": "Add R to reset the probe to its start. Do ten launches with different aims.",
+          "see": "Ten runs, no crash, no freeze. That is the Done-when.",
+          "minutes": 5
+        }
+      ]
+    },
+    "8": {
+      "steps": [
+        {
+          "id": "paper",
+          "title": "Paper: what counts as a hit",
+          "task": "Write the three end rules as numbers: win distance to the target, crash distances to sun and planet (the traps say stop closer than 0.05 to the planet), and a maximum time.",
+          "see": "For example: win within 0.3 of the target; crash within the sun's or planet's drawn radius (at least 0.05); lose after 200 time units. Pick yours and write them down.",
+          "minutes": 3
+        },
+        {
+          "id": "test-rules",
+          "title": "Test the rules first",
+          "task": "In rules.py-to-be, the function outcome(state, t) returns 'win', 'crash', 'timeout' or None. Write one test per answer with hand-made states. Run pytest; it fails.",
+          "red": true,
+          "commands": [
+            "pytest"
+          ],
+          "see": "4 failed (or an ImportError), the rest pass.",
+          "minutes": 8
+        },
+        {
+          "id": "rules",
+          "title": "Write outcome()",
+          "task": "Write rules.py with outcome(). No Ursina in it. Run pytest.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 13,
+          "see": "All tests pass (13 if you wrote four rule tests).",
+          "minutes": 8
+        },
+        {
+          "id": "target",
+          "title": "Show the target and the result",
+          "task": "A glowing target sphere. Each frame call outcome(); stop the physics and show WIN or LOST text when it is not None.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "Hit the target on purpose: WIN. Aim at the sun: LOST.",
+          "minutes": 10
+        }
+      ]
+    },
+    "9": {
+      "steps": [
+        {
+          "id": "panel",
+          "title": "Show three live numbers",
+          "task": "A Text in the corner showing speed, distance to the sun, and distance to the planet, updated every frame.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "Numbers change as the probe moves. At the start, distance to the sun is your launch radius.",
+          "minutes": 8
+        },
+        {
+          "id": "gain",
+          "title": "Show the speed gained",
+          "task": "Remember the speed when the probe enters 2 units from the planet and when it leaves 2 units. Show the difference after the flyby.",
+          "see": "A 'gained' number appears after each flyby.",
+          "minutes": 8
+        },
+        {
+          "id": "match",
+          "title": "Match Stage 5",
+          "task": "Recreate the Stage 5 pass in the game (sun off, planet moving at (0, −0.3), probe from (−20, 0.3004) at (0.4, −0.3)). Type the gain the panel shows.",
+          "expect": {
+            "label": "Panel's speed gain",
+            "value": 0.2,
+            "tol": 0.005
+          },
+          "see": "About 0.20, the same as Stage 5. That is the Done-when.",
+          "minutes": 8
+        },
+        {
+          "id": "graph",
+          "title": "Graph speed over time",
+          "task": "Store (t, speed) pairs. After the run, draw them with Matplotlib and save the picture.",
+          "commands": [
+            "python game.py"
+          ],
+          "see": "A curve that is flat, jumps near the planet, then is flat again.",
+          "minutes": 8
+        }
+      ]
+    },
+    "10": {
+      "steps": [
+        {
+          "id": "headless",
+          "title": "Replay a launch without graphics",
+          "task": "Write replay(angle, speed, dt, t_end) in physics.py: same start as the game, no Ursina, returns the final position.",
+          "see": "A function you can call from a test.",
+          "minutes": 8
+        },
+        {
+          "id": "test-trust",
+          "title": "The trust test",
+          "task": "Write test_trust: replay one of your real launches with dt = 0.01 and with dt = 0.005. Assert the final positions differ by less than 1% of the distance travelled. Run pytest.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 14,
+          "see": "All tests pass. If not, the pass is too close for this dt: see the trap 'a very close pass'.",
+          "minutes": 10
+        },
+        {
+          "id": "number",
+          "title": "Record the number",
+          "task": "Print the relative change and put it in the README (the finish checklist asks for it).",
+          "commands": [
+            "pytest -s"
+          ],
+          "see": "A number under 0.01.",
+          "minutes": 3
+        }
+      ]
+    },
+    "11": {
+      "steps": [
+        {
+          "id": "levels",
+          "title": "Describe levels as data",
+          "task": "Make levels.py: a list of dictionaries (planets with orbit radius, speed and mass; target position; win distance). Load level 1 from it.",
+          "see": "The game runs exactly as before, now from data.",
+          "minutes": 8
+        },
+        {
+          "id": "easy-medium",
+          "title": "Easy and medium",
+          "task": "Easy: the planet sits between start and target. Medium: two planets. Add keys 1, 2, 3 to switch level.",
+          "see": "Both levels can be won.",
+          "minutes": 10
+        },
+        {
+          "id": "test-hard",
+          "title": "Test that the hard level needs a slingshot",
+          "task": "Write test_hard_needs_slingshot: with the planet removed, try every angle (1° apart) at the maximum speed 0.8 with replay(). Assert none wins. Run pytest; adjust the target until it passes.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 15,
+          "see": "All tests pass: no direct shot wins.",
+          "minutes": 12
+        },
+        {
+          "id": "hard-win",
+          "title": "Win the hard level yourself",
+          "task": "With the planet back, find a launch that wins. Write its angle and speed in the README.",
+          "see": "WIN on the hard level.",
+          "minutes": 10
+        }
+      ]
+    },
+    "12": {
+      "steps": [
+        {
+          "id": "record",
+          "title": "Record 60 to 90 seconds",
+          "task": "Record the screen (Windows: Win+Alt+R with Xbox Game Bar). Show aim, launch, a flyby with the panel's gain, and a hard-level win.",
+          "see": "A video between 60 and 90 seconds.",
+          "minutes": 10
+        },
+        {
+          "id": "readme",
+          "title": "Write the README",
+          "task": "Sections: what it is, how to install and run (copy the exact commands), controls, the checks (0.04, the drift, the 92° turn, the 0.20 gain, the trust test number), what is simplified (planet on rails, the probe has no effect on the planet).",
+          "see": "Every finish-checklist line is covered.",
+          "minutes": 12
+        },
+        {
+          "id": "fresh",
+          "title": "The friend test",
+          "task": "Clone your repo into a new folder and follow the README exactly, as if you were a friend.",
+          "commands": [
+            "cd ~ && git clone <your repo URL> slingshot-test",
+            "cd slingshot-test"
+          ],
+          "see": "It runs with only the README's steps. Fix the README where it didn't.",
+          "minutes": 10
         }
       ]
     }

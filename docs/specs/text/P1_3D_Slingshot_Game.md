@@ -73,7 +73,7 @@ These are starting points. Tune them once everything works.
 
 Tick a stage only when its "Done when" is true. Commit after every tick.
 
-- [ ] **Stage 1: Make the physics 3D, no drawing.** The probe has six numbers: x, y, z and three velocities. Write one function that gives the probe's acceleration from a list of bodies. Hand-check: a probe at (5, 0, 0) with only the sun has acceleration 1 × 1 ÷ 25 = 0.04, pointing toward the sun. **Done when:** the acceleration matches 0.04, and a probe at (5, 0, 0) with speed 0.447 along y keeps its distance from the sun at 5 (within 0.001) for one full orbit of 70 time units.
+- [ ] **Stage 1: Make the physics 3D, no drawing.** The probe has six numbers: x, y, z and three velocities. Write one function that gives the probe's acceleration from a list of bodies. Hand-check: a probe at (5, 0, 0) with only the sun has acceleration 1 × 1 ÷ 25 = 0.04, pointing toward the sun. **Done when:** the acceleration matches 0.04, and a probe at (5, 0, 0) with speed √0.2 ≈ 0.44721 along y (corrected 12 Dec 2026, ISSUE-P1-01: 0.447 drifts about 0.0095) keeps its distance from the sun at 5 (within 0.001) for one full orbit of 70 time units.
 
 - [ ] **Stage 2: Tilt the orbit.** Give the probe some speed along z as well. **Done when:** the distance stays constant, and the three numbers of (position × velocity), called the cross product, never change. That is conserved angular momentum.
 

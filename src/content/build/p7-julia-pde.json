@@ -1,0 +1,456 @@
+{
+  "projectId": "p7-julia-pde",
+  "setup": [],
+  "stages": {
+    "1": {
+      "steps": [
+        {
+          "id": "install",
+          "title": "Install Julia",
+          "task": "Install Julia with juliaup (winget install julia -s msstore on Windows, or from julialang.org). Install the Julia extension in VS Code. Start the REPL.",
+          "minutes": 8,
+          "see": "julia> prompt; versioninfo() prints a 1.11 or later version.",
+          "commands": [
+            "julia"
+          ]
+        },
+        {
+          "id": "plots",
+          "title": "Add Plots.jl to the project",
+          "task": "In the project folder: julia --project=. then press ] and type add Plots (first time takes a few minutes).",
+          "minutes": 6,
+          "see": "Plots appears in Project.toml.",
+          "commands": [
+            "julia --project=."
+          ]
+        },
+        {
+          "id": "first-plot",
+          "title": "Plot sin(πx)",
+          "task": "In plot_sin.jl: x = range(0, 1, length=101); plot(x, sin.(π .* x)); savefig(\"sin.png\"). Compare with your NumPy version line by line.",
+          "minutes": 8,
+          "see": "sin.png with one hump from 0 to 1. That is the Done-when.",
+          "commands": [
+            "julia --project=. plot_sin.jl"
+          ],
+          "rungs": [
+            "What does the dot in sin.(...) do?",
+            "It applies sin to every element, like NumPy does automatically.",
+            "π .* x multiplies every element; sin. applies to every element."
+          ]
+        }
+      ]
+    },
+    "2": {
+      "steps": [
+        {
+          "id": "paper-diff",
+          "title": "Paper: the second difference",
+          "task": "Hand-check 1: u = [0, 1, 4, 9, 16], dx = 1. Work out (u[i+1] − 2u[i] + u[i−1]) ÷ dx² at the middle.",
+          "minutes": 4,
+          "see": "(9 − 8 + 1) ÷ 1 = 2. The second derivative of x² is 2 everywhere.",
+          "expect": {
+            "label": "Second difference",
+            "value": 2,
+            "tol": 0.005
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-diff",
+          "title": "Test first, in Julia",
+          "task": "test/runtests.jl with using Test: @test second_diff([0, 1, 4, 9, 16], 1.0)[2] ≈ 2 (trap: Julia's middle is index 3 in a 5-array; your inner array starts at 2). Run it; it fails.",
+          "minutes": 6,
+          "see": "An error: second_diff not defined.",
+          "commands": [
+            "julia --project=. test/runtests.jl"
+          ],
+          "red": true
+        },
+        {
+          "id": "diff",
+          "title": "Write second_diff",
+          "task": "src/Diff.jl: return the inner second differences for i = 2:n−1.",
+          "minutes": 8,
+          "see": "Test Summary: Pass.",
+          "commands": [
+            "julia --project=. test/runtests.jl"
+          ]
+        },
+        {
+          "id": "paper-order",
+          "title": "Paper: second order",
+          "task": "Second order means halving dx makes the error 4 times smaller. If the error at dx = 0.1 is 0.00070, what should it be at dx = 0.05?",
+          "minutes": 4,
+          "see": "0.00070 ÷ 4 = 0.000175. (My run at x = 1: 0.000701 and 0.000175.)",
+          "expect": {
+            "label": "Error at dx = 0.05",
+            "value": 0.000175,
+            "tol": 5e-06
+          },
+          "reveal": true
+        },
+        {
+          "id": "order",
+          "title": "Measure the order",
+          "task": "For sin(x) at x = 1, compare the second difference with −sin(1) for dx = 0.1 and 0.05. Print the ratio of the errors.",
+          "minutes": 6,
+          "see": "A ratio close to 4. That is the Done-when."
+        }
+      ]
+    },
+    "3": {
+      "steps": [
+        {
+          "id": "paper-peak",
+          "title": "Paper: the exact decay",
+          "task": "Hand-check 3: peak = e^(−α π² t) with α = 0.1, t = 1.",
+          "minutes": 4,
+          "see": "e^(−0.987) = 0.373.",
+          "expect": {
+            "label": "Peak at t = 1",
+            "value": 0.373,
+            "tol": 0.0005
+          },
+          "reveal": true
+        },
+        {
+          "id": "paper-dt",
+          "title": "Paper: the stable time step",
+          "task": "Hand-check 2: dt ≤ dx² ÷ (2α) with α = 0.1 and dx = 0.02.",
+          "minutes": 4,
+          "see": "0.0004 ÷ 0.2 = 0.002.",
+          "expect": {
+            "label": "Largest stable dt",
+            "value": 0.002,
+            "tol": 5e-05
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-heat",
+          "title": "Test the solver first",
+          "task": "@test the peak at t = 1 is within 0.5% of 0.373 (dx = 0.02, dt = 0.001). Run; it fails.",
+          "minutes": 5,
+          "see": "An error or a failure.",
+          "commands": [
+            "julia --project=. test/runtests.jl"
+          ],
+          "red": true
+        },
+        {
+          "id": "heat",
+          "title": "Write the explicit step",
+          "task": "heat_step!(unew, u, α, dt, dx) updates only the inside cells; the ends stay 0 (trap: boundaries). Loop until t = 1, swapping arrays (trap: b = a is not a copy).",
+          "minutes": 12,
+          "see": "The test passes, and a plot shows the curve shrinking at t = 0, 0.25, 0.5, 1.",
+          "commands": [
+            "julia --project=. test/runtests.jl"
+          ],
+          "rungs": [
+            "Why does writing into u while you read u give wrong numbers?",
+            "Each cell needs its neighbours' old values. Write into a second array.",
+            "for i in 2:n-1; unew[i] = u[i] + r * (u[i+1] - 2u[i] + u[i-1]); end, then u, unew = unew, u."
+          ]
+        },
+        {
+          "id": "error",
+          "title": "Plot the error",
+          "task": "Plot numeric − exact at t = 1.",
+          "minutes": 5,
+          "see": "A tiny curve (about 1e-4 or smaller). That is the Done-when."
+        }
+      ]
+    },
+    "4": {
+      "experiment": {
+        "dial": "dt, just above the stability limit.",
+        "setup": "Start from a hot spot (u = 1 where |x − 0.5| < 0.05, else 0), dx = 0.02, α = 0.1. Run 200 steps with dt = 0.0021 (limit 0.002).",
+        "predict": "Will it settle slowly, or blow up?",
+        "answer": {
+          "label": "Largest |u| after 200 steps is above 1? (1 = yes, 0 = no)",
+          "value": 1,
+          "tol": 0
+        },
+        "meaning": "It blows up (my run: about 5 million). The sharp spot contains the zig-zag mode, which grows by 10% every step above the limit. A smooth sin start hides this for longer: a nice picture is not proof."
+      },
+      "steps": [
+        {
+          "id": "unstable",
+          "title": "Break it on purpose",
+          "task": "Two runs side by side from the hot spot: dt = 0.0019 and dt = 0.0025.",
+          "minutes": 6,
+          "see": "Left smooth, right a growing zig-zag."
+        },
+        {
+          "id": "explain",
+          "title": "One sentence",
+          "task": "Write why, in one sentence, under the picture.",
+          "minutes": 3,
+          "see": "For example: above dx²/(2α), each step overshoots and the zig-zag mode grows. That is the Done-when."
+        }
+      ]
+    },
+    "5": {
+      "steps": [
+        {
+          "id": "gif",
+          "title": "Animate heat spreading",
+          "task": "Start with a hot spot in the middle. anim = @animate for k in 1:N ... end every few steps; gif(anim, \"heat.gif\", fps = 20).",
+          "minutes": 10,
+          "see": "heat.gif: a peak flattening out. That is the Done-when."
+        }
+      ]
+    },
+    "6": {
+      "primer": {
+        "idea": "Leapfrog uses the two previous time levels: new = 2·now − before + (c dt/dx)² × second difference.",
+        "example": "Like Verlet for a spring: position now, position before, and the acceleration.",
+        "question": {
+          "prompt": "To take the first step you need 'before'. With the string at rest, what is it?",
+          "options": [
+            "Zero everywhere",
+            "The same as the start",
+            "The second difference"
+          ],
+          "correct": 1,
+          "why": "At rest, before ≈ now (or use half a step of the formula)."
+        }
+      },
+      "steps": [
+        {
+          "id": "paper-cfl",
+          "title": "Paper: the CFL limit",
+          "task": "Hand-check 4: c dt ÷ dx ≤ 1 with c = 1 and dx = 0.01. Largest dt?",
+          "minutes": 4,
+          "see": "0.01.",
+          "expect": {
+            "label": "Largest stable dt",
+            "value": 0.01,
+            "tol": 0.0005
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-wave",
+          "title": "Test one period first",
+          "task": "@test after t = 2/c the shape matches sin(πx) within 1%. Run; it fails.",
+          "minutes": 5,
+          "see": "A failure.",
+          "commands": [
+            "julia --project=. test/runtests.jl"
+          ],
+          "red": true
+        },
+        {
+          "id": "wave",
+          "title": "Write the leapfrog solver",
+          "task": "wave_step!(unew, u, uold, C², ...) with C = c dt/dx. Rotate the three arrays each step.",
+          "minutes": 12,
+          "see": "The test passes.",
+          "commands": [
+            "julia --project=. test/runtests.jl"
+          ]
+        },
+        {
+          "id": "break",
+          "title": "Break the CFL limit",
+          "task": "Run with dt = 0.0105.",
+          "minutes": 4,
+          "see": "It explodes. That plus the passing test is the Done-when."
+        }
+      ]
+    },
+    "7": {
+      "steps": [
+        {
+          "id": "bench",
+          "title": "Install BenchmarkTools",
+          "task": "] add BenchmarkTools. Measure the naive loop with @btime (trap: never time the first run; it compiles).",
+          "minutes": 6,
+          "see": "A time in ms or μs."
+        },
+        {
+          "id": "vectorised",
+          "title": "A broadcast version",
+          "task": "@views unew[2:end-1] .= u[2:end-1] .+ r .* (u[3:end] .- 2 .* u[2:end-1] .+ u[1:end-2]) inside a function (trap: global scope is slow).",
+          "minutes": 8,
+          "see": "A second time."
+        },
+        {
+          "id": "numpy",
+          "title": "The NumPy version",
+          "task": "Same problem in Python with NumPy slices, timed with timeit.",
+          "minutes": 8,
+          "see": "A third time. Put all three in a table. That is the Done-when."
+        }
+      ]
+    },
+    "8": {
+      "steps": [
+        {
+          "id": "paper-2d",
+          "title": "Paper: 2D decay",
+          "task": "u = sin(πx) sin(πy) decays as e^(−2απ²t). α = 0.1, t = 0.1. What factor is left?",
+          "minutes": 4,
+          "see": "e^(−0.197) = 0.821.",
+          "expect": {
+            "label": "Factor left at t = 0.1",
+            "value": 0.821,
+            "tol": 0.0005
+          },
+          "reveal": true
+        },
+        {
+          "id": "heat2d",
+          "title": "2D heat",
+          "task": "u[i, j] update with both second differences; dt ≤ dx²/(4α) (2D is stricter). Loop i fastest inside j (trap: column-major).",
+          "minutes": 12,
+          "see": "The peak shrinks by the exact factor within 1%. That is the Done-when."
+        },
+        {
+          "id": "plots",
+          "title": "Colour map and surface",
+          "task": "heatmap(u) and surface(u) of a hot spot.",
+          "minutes": 6,
+          "see": "Two pictures for the README."
+        }
+      ]
+    },
+    "9": {
+      "steps": [
+        {
+          "id": "pond",
+          "title": "Drop in a pond",
+          "task": "2D leapfrog with a Gaussian bump in the middle and fixed edges. GIF.",
+          "minutes": 12,
+          "see": "Ripples spreading and reflecting from the walls."
+        },
+        {
+          "id": "slits",
+          "title": "Two slits",
+          "task": "A wall of fixed cells with two gaps; a wave from one side.",
+          "minutes": 12,
+          "see": "Interference stripes behind the slits. That is the Done-when."
+        }
+      ]
+    },
+    "10": {
+      "steps": [
+        {
+          "id": "threads",
+          "title": "Threaded loops",
+          "task": "Threads.@threads on the outer (j) loop. Start Julia with julia -t 1, 2, 4, auto.",
+          "minutes": 10,
+          "see": "Four times.",
+          "commands": [
+            "julia -t 4 --project=. bench2d.jl"
+          ]
+        },
+        {
+          "id": "table",
+          "title": "Speed-up table",
+          "task": "Speed-up = time(1 thread) ÷ time(n threads).",
+          "minutes": 5,
+          "see": "A table for 1, 2, 4, all. That is the Done-when."
+        }
+      ]
+    },
+    "11": {
+      "steps": [
+        {
+          "id": "paper-grid",
+          "title": "Paper: how much work?",
+          "task": "Hand-check 5: 200 × 200 grid; t = 1 with dt = 0.00005. How many time steps?",
+          "minutes": 4,
+          "see": "40,000 points and 20,000 steps. For t = 0.1 that is 2,000 steps per example.",
+          "expect": {
+            "label": "Time steps",
+            "value": 20000,
+            "tol": 0.5
+          },
+          "reveal": true
+        },
+        {
+          "id": "data",
+          "title": "Generate 5,000 examples",
+          "task": "Random blobs as starts (sums of Gaussians), run to t = 0.1, save start and result arrays to HDF5 (HDF5.jl) or .npy (NPZ.jl).",
+          "minutes": 15,
+          "see": "A data file and a 3 × 3 plot of random examples. That is the Done-when."
+        }
+      ]
+    },
+    "12": {
+      "steps": [
+        {
+          "id": "load",
+          "title": "Load the data in Python",
+          "task": "PyTorch Dataset returning (start, result) as 1 × H × W tensors. Split 80/10/10 by example (trap: data leakage).",
+          "minutes": 10,
+          "see": "Three loaders."
+        },
+        {
+          "id": "model",
+          "title": "A small CNN",
+          "task": "A few Conv2d layers with padding (or a tiny U-Net). MSE loss, Adam.",
+          "minutes": 15,
+          "see": "Training loss falling."
+        },
+        {
+          "id": "test-error",
+          "title": "Test error and pictures",
+          "task": "Print the test MSE; plot prediction, truth, error side by side.",
+          "minutes": 8,
+          "see": "That is the Done-when."
+        }
+      ]
+    },
+    "13": {
+      "steps": [
+        {
+          "id": "speed",
+          "title": "Time both",
+          "task": "Solver time per example (Julia, @btime) and network time per example (PyTorch, no grad).",
+          "minutes": 8,
+          "see": "Two numbers."
+        },
+        {
+          "id": "unseen",
+          "title": "Test where it fails",
+          "task": "New shape families (squares, rings) and a different α.",
+          "minutes": 10,
+          "see": "A table with speed and error, and one honest sentence on where it fails. That is the Done-when."
+        }
+      ]
+    },
+    "14": {
+      "steps": [
+        {
+          "id": "physics-loss",
+          "title": "Add a physics term",
+          "task": "Extra loss: (total heat of prediction − total heat of start)², or the residual of the heat equation. Retrain.",
+          "minutes": 15,
+          "see": "Unseen-shape error before and after, or one sentence on why it did not help. That is the Done-when."
+        }
+      ]
+    },
+    "15": {
+      "steps": [
+        {
+          "id": "readme",
+          "title": "Write the README",
+          "task": "Hero GIF, the checks (0.373, the wave period, the 2D rate), the speed tables, the surrogate results, what is simplified.",
+          "minutes": 12,
+          "see": "Every finish-checklist line is covered."
+        },
+        {
+          "id": "fresh",
+          "title": "The friend test",
+          "task": "Clone into a new folder and follow only the README.",
+          "minutes": 10,
+          "see": "It runs. That is the Done-when."
+        }
+      ]
+    }
+  }
+}

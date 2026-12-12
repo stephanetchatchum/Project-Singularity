@@ -1,0 +1,224 @@
+{
+  "projectId": "p5-em-field",
+  "setup": [],
+  "stages": {
+    "1": {
+      "steps": [
+        {
+          "id": "install-node",
+          "title": "Install Node.js",
+          "task": "Install the LTS version from nodejs.org with the default options. Reopen Git Bash and check both versions.",
+          "minutes": 6,
+          "see": "Two version numbers, for example v22.11.0 and 10.9.0.",
+          "commands": [
+            "node --version",
+            "npm --version"
+          ]
+        },
+        {
+          "id": "folders",
+          "title": "Make the folders",
+          "task": "Inside the project folder make frontend/ and backend/, with an empty index.html, main.js and style.css in frontend/.",
+          "minutes": 3,
+          "see": "Three empty files in frontend/.",
+          "commands": [
+            "mkdir -p frontend backend",
+            "touch frontend/index.html frontend/main.js frontend/style.css",
+            "printf \"node_modules/\\n.env\\n\" > .gitignore"
+          ]
+        },
+        {
+          "id": "blank",
+          "title": "A blank page that loads",
+          "task": "In index.html write the minimal HTML page with a <h1> and <script type=\"module\" src=\"main.js\">. Serve the folder and open it.",
+          "minutes": 6,
+          "see": "The heading in the browser at http://localhost:8000.",
+          "commands": [
+            "cd frontend",
+            "python -m http.server 8000"
+          ],
+          "rungs": [
+            "Why not double-click index.html?",
+            "Browsers block module scripts from file://. A local server serves them over http.",
+            "Any static server works: python -m http.server 8000 inside frontend/."
+          ]
+        },
+        {
+          "id": "github",
+          "title": "First commit and GitHub",
+          "task": "Commit, create an empty GitHub repo called em-field, push.",
+          "minutes": 4,
+          "see": "The files on GitHub.",
+          "commands": [
+            "git add .",
+            "git commit -m \"chore: repo setup\"",
+            "git remote add origin <URL>",
+            "git push -u origin main"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "primer": {
+        "idea": "JavaScript in a page finds an element and changes it.",
+        "example": "document.querySelector('h1') is like finding an object by name in Unity; .textContent = 'Hi' changes its text.",
+        "question": {
+          "prompt": "Which line changes the heading's text?",
+          "options": [
+            "h1.text = 'Hi'",
+            "document.querySelector('h1').textContent = 'Hi'",
+            "print('Hi')"
+          ],
+          "correct": 1,
+          "why": "querySelector finds it; textContent sets its text."
+        }
+      },
+      "steps": [
+        {
+          "id": "console",
+          "title": "Say hello in the console",
+          "task": "In main.js write console.log('main.js loaded'). Reload, then open the console (F12 → Console).",
+          "minutes": 3,
+          "see": "main.js loaded in the console."
+        },
+        {
+          "id": "heading",
+          "title": "Change the heading from JavaScript",
+          "task": "Find the <h1> and change its text to 'EM Field Visualizer'.",
+          "minutes": 4,
+          "see": "The new heading after a reload. That is the Done-when."
+        },
+        {
+          "id": "branch-pr",
+          "title": "Commit on a branch",
+          "task": "Use the guide's loop: a branch, a commit, a PR, merge.",
+          "minutes": 4,
+          "see": "A merged PR on GitHub.",
+          "commands": [
+            "git switch -c feat/first-js",
+            "git add .",
+            "git commit -m \"feat: heading changed by main.js\"",
+            "git push -u origin feat/first-js"
+          ]
+        }
+      ]
+    },
+    "3": {
+      "steps": [
+        {
+          "id": "import",
+          "title": "Load Three.js",
+          "task": "Add an import map to index.html for three (https://unpkg.com/three@0.170.0/build/three.module.js), then import * as THREE in main.js and log THREE.REVISION.",
+          "minutes": 6,
+          "see": "170 in the console."
+        },
+        {
+          "id": "scene",
+          "title": "Scene, camera, renderer",
+          "task": "Make a scene, a PerspectiveCamera(75, w/h, 0.1, 100) at z = 5, and a WebGLRenderer added to the page.",
+          "minutes": 8,
+          "see": "A black canvas filling the window.",
+          "rungs": [
+            "What three things does every Three.js picture need?",
+            "A scene (the objects), a camera (the eye), a renderer (draws the scene from the camera).",
+            "Like Unity: Scene + Main Camera; renderer.render(scene, camera) is one frame."
+          ]
+        },
+        {
+          "id": "cube",
+          "title": "A spinning cube",
+          "task": "A BoxGeometry with MeshNormalMaterial. In renderer.setAnimationLoop, rotate it a little each frame and render.",
+          "minutes": 6,
+          "see": "A coloured cube turning."
+        },
+        {
+          "id": "charge",
+          "title": "A red point charge",
+          "task": "Replace the cube with a small red sphere at the origin: the charge. Store it with its charge: { mesh, q: 1 }.",
+          "minutes": 5,
+          "see": "A red ball in the middle. That is the Done-when."
+        }
+      ]
+    },
+    "4": {
+      "steps": [],
+      "before": [
+        {
+          "id": "paper-strength",
+          "title": "Paper: strength falls with distance",
+          "task": "With k = 1 and q = 1, strength = q ÷ distance². Work out the strength at distance 2.",
+          "minutes": 4,
+          "see": "1 ÷ 4 = 0.25. At distance 1 it is 1.0, at 3 it is 0.111: twice as far, four times weaker.",
+          "expect": {
+            "label": "Strength at distance 2",
+            "value": 0.25,
+            "tol": 0.005
+          },
+          "reveal": true
+        },
+        {
+          "id": "paper-dipole",
+          "title": "Paper: two charges add as arrows",
+          "task": "+1 at (−1, 0, 0) and −1 at (1, 0, 0). Work out the field at the origin as three numbers.",
+          "minutes": 4,
+          "see": "From the + charge: away from it, +x, strength 1. From the − charge: toward it, +x, strength 1. Total (2, 0, 0).",
+          "expect": {
+            "label": "Field at the origin (x, y, z)",
+            "value": [
+              2,
+              0,
+              0
+            ],
+            "tol": 0.005
+          },
+          "reveal": true,
+          "rungs": [
+            "Which way does the arrow point near a + charge? Near a − charge?",
+            "Away from +, toward −. Both point +x at the origin here.",
+            "Add the two arrows: (1, 0, 0) + (1, 0, 0)."
+          ]
+        }
+      ],
+      "experiment": {
+        "dial": "The distance of the arrow from the charge.",
+        "setup": "After step 4.2, set arrowPosition to 1, 2 and 4 and read the arrow length (log it).",
+        "predict": "At distance 4, how long is the arrow (q = 1)?",
+        "answer": {
+          "label": "Arrow length at distance 4",
+          "value": 0.0625,
+          "tol": 0.0005
+        },
+        "meaning": "1 ÷ 16 = 0.0625. It shrinks fast, which is why step 4.4 caps arrow lengths: near the charge they explode.",
+        "tries": [
+          "Set q = 2. Which lengths double?"
+        ]
+      }
+    },
+    "5": {
+      "steps": [],
+      "experiment": {
+        "dial": "The charge slider (after step 5.2).",
+        "setup": "Put an arrow at distance 2 and move the slider from 1 to −1.",
+        "predict": "At q = −1 and distance 2, what is the arrow's length, and which way does it point?",
+        "answer": {
+          "label": "Arrow length",
+          "value": 0.25,
+          "tol": 0.005
+        },
+        "meaning": "Still 0.25 long, but now pointing toward the charge: the sign flips the direction, not the size."
+      }
+    },
+    "8": {
+      "steps": [],
+      "before": [
+        {
+          "id": "paper-json",
+          "title": "Paper: what a saved field looks like",
+          "task": "Write on paper the JSON for a configuration of two charges: a name and a list of {x, y, z, q}.",
+          "minutes": 3,
+          "see": "{ \"name\": \"dipole\", \"charges\": [ {\"x\": -1, \"y\": 0, \"z\": 0, \"q\": 1}, {\"x\": 1, \"y\": 0, \"z\": 0, \"q\": -1} ] }"
+        }
+      ]
+    }
+  }
+}

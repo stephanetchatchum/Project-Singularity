@@ -40,7 +40,7 @@ HAND-CHECKS (on paper, before any code)
 2. Orbit speed and period. At 200 km: 7,788 m/s and 88.35 minutes.
 3. The rocket equation. ve = 3,000 and m0 / m1 = 10 give 6,908 m/s. Notice this is less than the 7,788 I need, so one stage of mass ratio 10 is not enough.
 4. Energy. Per kilogram, E = 0.5 × v² − mu / r stays constant with no thrust and no drag. This becomes my test for RK4.
-5. Circular orbit speed gives escape speed. sqrt(2) × 7,788 at the surface radius is 11,186. I check the numbers agree.
+5. Circular orbit speed gives escape speed. sqrt(2) × the circular speed at the surface radius (7,910 m/s) is 11,186. I check the numbers agree. (Corrected 12 Dec 2026, ISSUE-P5-01: 7,788 is the speed at 200 km, and sqrt(2) × 7,788 = 11,014.)
 
 HOW THE ROCKET MOVES (state and forces)
 * State: position (x, y), velocity (vx, vy), mass m. Altitude h = sqrt(x² + y²) - R.
