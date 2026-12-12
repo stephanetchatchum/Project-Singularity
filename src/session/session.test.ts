@@ -170,9 +170,12 @@ describe("coach rules in the guides", () => {
         }
   });
 
-  it("gives every generic stage paper, test and build steps", () => {
-    const g = buildGuide("p6-fluid-cpp");
-    expect(g[2].steps.map((s) => s.id).slice(0, 3)).toEqual(["paper", "test", "build"]);
+  it("has written steps for every stage: no generic paper/test/build left", () => {
+    for (const p of PROJECTS)
+      for (const stage of buildGuide(p.id).slice(2)) {
+        const ids = stage.steps.map((s) => s.id).slice(0, 3).join();
+        expect(ids, `${p.id} stage ${stage.id}`).not.toBe("paper,test,build");
+      }
   });
 
   it("starts Julia and C++ projects with a language comparison and a hello-array exercise", () => {

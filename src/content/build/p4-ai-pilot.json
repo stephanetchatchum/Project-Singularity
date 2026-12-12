@@ -1,0 +1,368 @@
+{
+  "projectId": "p4-ai-pilot",
+  "setup": [],
+  "stages": {
+    "1": {
+      "steps": [
+        {
+          "id": "paper-fall",
+          "title": "Paper: free fall",
+          "task": "Hand-check 1: from 1,000 m, v = √(2 g h) and t = √(2 h ÷ g).",
+          "minutes": 4,
+          "see": "v = 140.07 m/s, t = 14.28 s.",
+          "expect": {
+            "label": "Speed at the ground (m/s)",
+            "value": 140.07,
+            "tol": 0.005
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-fall",
+          "title": "Test the fall first",
+          "task": "tests/test_world.py: a rocket dropped from 1,000 m with the engine off hits the ground at 14.28 s (within 0.01 s) and 140.07 m/s (within 0.1). Run pytest; it fails.",
+          "minutes": 5,
+          "see": "1 failed.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "world",
+          "title": "Write the world",
+          "task": "src/lander/world.py: state (x, y, vx, vy, theta, omega, m), dt = 0.02 s (trap: fixed step), your step_RK4, gravity only. Stop when y ≤ 0 and interpolate the touchdown time.",
+          "minutes": 12,
+          "see": "The test passes.",
+          "commands": [
+            "pytest"
+          ],
+          "rungs": [
+            "Why does a plain 'stop when y < 0' give 14.30 instead of 14.28?",
+            "The step overshoots the ground by up to one dt.",
+            "Interpolate: t_hit = t_prev + dt × y_prev ÷ (y_prev − y_now)."
+          ],
+          "pytest": 2
+        },
+        {
+          "id": "plot",
+          "title": "Plot height against time",
+          "task": "Height and vertical speed against time.",
+          "minutes": 5,
+          "see": "A falling curve ending at 14.3 s. That is your first picture."
+        }
+      ]
+    },
+    "2": {
+      "steps": [
+        {
+          "id": "test-up",
+          "title": "Test the engine first",
+          "task": "Assert: with full thrust (3 g) from the ground, the rocket goes up, and the fuel runs out at fuel ÷ mass flow seconds. Run pytest; it fails.",
+          "minutes": 5,
+          "see": "1 failed.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "engine",
+          "title": "Add thrust, mass loss and tilt",
+          "task": "Thrust along the nose (theta from vertical), mass flow = thrust ÷ ve, no thrust when the fuel is gone. Gimbal torque changes omega.",
+          "minutes": 12,
+          "see": "The test passes.",
+          "commands": [
+            "pytest"
+          ],
+          "pytest": 3
+        }
+      ]
+    },
+    "3": {
+      "steps": [
+        {
+          "id": "anim",
+          "title": "Animate one flight",
+          "task": "FuncAnimation: the rocket as a rectangle rotated by theta, a triangle flame when thrust > 0, a grey pad on the ground, text for speed, height and fuel.",
+          "minutes": 15,
+          "see": "You can watch a flight with live numbers. That is the Done-when."
+        }
+      ]
+    },
+    "4": {
+      "primer": {
+        "idea": "The suicide burn starts where the falling speed equals the speed full thrust can kill before the ground.",
+        "example": "Falling from 1,000 m, speed grows as you drop. Braking at 2 g, the distance needed grows with speed squared.",
+        "question": {
+          "prompt": "Brake at 2 g while gravity pulls at 1 g. Which is true at the right burn height h?",
+          "options": [
+            "v² = 2g × h",
+            "2g × (1000 − h) = 2(2g) × h",
+            "h = 500 m always"
+          ],
+          "correct": 1,
+          "why": "Left: the speed² gained falling from 1,000 to h. Right: the speed² 2 g of braking removes over h. Equal at h = 333 m."
+        }
+      },
+      "experiment": {
+        "dial": "The burn height in your Stage 4 pilot.",
+        "setup": "Drop from 1,000 m and start full thrust at 500 m (the old spec number). Print the lowest height and the speed there.",
+        "predict": "Burning at 500 m, where does the rocket stop (height in m)?",
+        "answer": {
+          "label": "Stopping height (m)",
+          "value": 250,
+          "tol": 15
+        },
+        "meaning": "At 500 m it falls at only 99 m/s, so 2 g of braking stops it about 250 m up. That is why the spec now has hand-check 2b.",
+        "commands": [
+          "pytest -s"
+        ]
+      },
+      "steps": [
+        {
+          "id": "paper-2b",
+          "title": "Paper: hand-check 2b",
+          "task": "Drop from 1,000 m, thrust-to-weight 3 (net braking 2 g). Where must the burn start? Speed there? Burn time?",
+          "minutes": 4,
+          "see": "h = 333 m, speed 114 m/s, burn 5.8 s. (Hand-check 4: the burn uses about 57 kg of fuel for a 1,000 kg rocket with ve = 3,000.)",
+          "expect": {
+            "label": "Burn height (m)",
+            "value": 333,
+            "tol": 1
+          },
+          "reveal": true
+        },
+        {
+          "id": "test-land",
+          "title": "Test the landing first",
+          "task": "Assert: drop from 1,000 m, pilot 1 lands with vertical speed below 2 m/s. Run pytest; it fails.",
+          "minutes": 5,
+          "see": "1 failed.",
+          "commands": [
+            "pytest"
+          ],
+          "red": true
+        },
+        {
+          "id": "pilot1",
+          "title": "Write pilot 1",
+          "task": "pilot(state) returns full thrust when y ≤ burn height, else 0. Use 333 m first and run.",
+          "minutes": 8,
+          "see": "It stops about 9 m above the ground, then falls: the test still fails."
+        },
+        {
+          "id": "search",
+          "title": "Find the real burn height by halving",
+          "task": "The rocket gets lighter while it burns, so it brakes harder than the paper assumed. Search between 300 and 340 m: stopped above ground → start lower; hit the ground → start higher.",
+          "minutes": 10,
+          "see": "About 327 m for the 1,000 kg rocket. The test passes. That is the Done-when.",
+          "commands": [
+            "pytest"
+          ],
+          "rungs": [
+            "Why does the paper answer stop too early?",
+            "Mass drops by about 57 kg during the burn, so thrust ÷ m grows.",
+            "Same halving as the black-hole shadow: lo hits the ground, hi stops in the air."
+          ],
+          "pytest": 4
+        }
+      ]
+    },
+    "5": {
+      "steps": [
+        {
+          "id": "target",
+          "title": "A target speed that shrinks with height",
+          "task": "v_target(y) = −√(2 × a × y) with a about 12 m/s² (gentler than full braking), but not slower than −1.5 m/s near the ground.",
+          "minutes": 8,
+          "see": "A function you can plot: fast high up, slow near the pad."
+        },
+        {
+          "id": "pd",
+          "title": "PD controller on the speed",
+          "task": "thrust = m × (g + Kp × (v_target − vy) − Kd × ay), clipped between 0 and maximum. Start Kp = 2, Kd = 0.1.",
+          "minutes": 12,
+          "see": "One landing under 2 m/s."
+        },
+        {
+          "id": "ten",
+          "title": "Ten starts",
+          "task": "10 different start heights and speeds. Print the success rate.",
+          "minutes": 8,
+          "see": "A printed success rate (aim for 10/10). That is the Done-when."
+        }
+      ]
+    },
+    "6": {
+      "steps": [
+        {
+          "id": "tilt-pd",
+          "title": "A second PD for the tilt",
+          "task": "Target tilt from the sideways error: theta_target = clip(−k1 × x − k2 × vx, ±15°). Gimbal = Kp × (theta_target − theta) − Kd × omega. Angles in radians, wrapped to ±π.",
+          "minutes": 15,
+          "see": "From 100 m to the side, the rocket leans toward the pad and straightens up."
+        },
+        {
+          "id": "rule",
+          "title": "The soft-landing test",
+          "task": "is_soft(state): |vy| < 2, |theta| < 5°, |vx| < 2, |x| < 5 (hand-check 5).",
+          "minutes": 6,
+          "see": "A function and its own small test.",
+          "commands": [
+            "pytest"
+          ]
+        },
+        {
+          "id": "twenty",
+          "title": "Twenty random starts",
+          "task": "Seeded random starts. Count soft landings.",
+          "minutes": 8,
+          "see": "20/20 on the pad. That is the Done-when."
+        }
+      ]
+    },
+    "7": {
+      "steps": [
+        {
+          "id": "install",
+          "title": "Install Gymnasium",
+          "task": "pip install gymnasium stable-baselines3[extra].",
+          "minutes": 4,
+          "see": "Successfully installed …",
+          "commands": [
+            "pip install gymnasium \"stable-baselines3[extra]\"",
+            "pip freeze > requirements.txt"
+          ]
+        },
+        {
+          "id": "env",
+          "title": "Wrap the world",
+          "task": "LanderEnv(gym.Env): observation_space (scaled: divide by typical values, trap: observation scale), action_space Box(thrust, gimbal), reset(seed) and step(action) returning obs, reward (0 for now), terminated, truncated, info.",
+          "minutes": 15,
+          "see": "A class in env.py."
+        },
+        {
+          "id": "env-check",
+          "title": "Run the checker",
+          "task": "from gymnasium.utils.env_checker import check_env; check_env(LanderEnv()). Then 100 random episodes.",
+          "minutes": 6,
+          "see": "No warnings or errors. That is the Done-when."
+        }
+      ]
+    },
+    "8": {
+      "steps": [
+        {
+          "id": "reward",
+          "title": "Write the reward",
+          "task": "Shaping: −(distance + speed) change each step; +100 soft landing; −100 crash; −0.01 × fuel used per step; end after a time limit (trap: hovering forever).",
+          "minutes": 12,
+          "see": "A reward function with each part named."
+        },
+        {
+          "id": "compare",
+          "title": "Hand pilot vs random pilot",
+          "task": "Average episode reward over 50 seeded episodes for each.",
+          "minutes": 8,
+          "see": "Hand pilot far above random. That is the Done-when.",
+          "why": "If random scores close to your pilot, the agent cannot learn what 'good' means."
+        }
+      ]
+    },
+    "9": {
+      "steps": [
+        {
+          "id": "train",
+          "title": "Train PPO",
+          "task": "PPO('MlpPolicy', env, seed=0). learn(500_000) to start. Save to models/ (git-ignored).",
+          "minutes": 15,
+          "see": "A training log with ep_rew_mean."
+        },
+        {
+          "id": "curve",
+          "title": "Plot the learning curve",
+          "task": "Monitor wrapper → average reward against steps. Train 3 seeds; plot the mean (trap: randomness).",
+          "minutes": 10,
+          "see": "A rising curve."
+        },
+        {
+          "id": "test-100",
+          "title": "100 test landings",
+          "task": "New seeds the agent never saw. Count soft landings.",
+          "minutes": 8,
+          "see": "More than 80%. That is the Done-when."
+        }
+      ]
+    },
+    "10": {
+      "steps": [
+        {
+          "id": "checkpoints",
+          "title": "Three checkpoints",
+          "task": "Save the model at 0 steps, halfway and the end.",
+          "minutes": 4,
+          "see": "Three files."
+        },
+        {
+          "id": "clip",
+          "title": "Side-by-side clip",
+          "task": "Render one episode per checkpoint with the same seed; place them side by side; save as a GIF or MP4.",
+          "minutes": 12,
+          "see": "Crash, wobble, land. That is the Done-when."
+        }
+      ]
+    },
+    "11": {
+      "steps": [
+        {
+          "id": "table",
+          "title": "Same 200 starts for both",
+          "task": "One list of 200 seeded starts. For each pilot: success rate, average fuel, average landing speed.",
+          "minutes": 12,
+          "see": "A three-row table. That is the Done-when, with one honest sentence on who wins and why."
+        }
+      ]
+    },
+    "12": {
+      "steps": [
+        {
+          "id": "harder",
+          "title": "Add one difficulty",
+          "task": "Wind (a random sideways force), or a random engine cut, or a pad half the size.",
+          "minutes": 15,
+          "see": "Both pilots tested again; the table gets new rows. That is the Done-when."
+        }
+      ]
+    },
+    "13": {
+      "steps": [
+        {
+          "id": "link",
+          "title": "Optional: start from your launch",
+          "task": "Take Project 5's final height and speed as the start state. Skip if you prefer.",
+          "minutes": 10,
+          "see": "Optional."
+        }
+      ]
+    },
+    "14": {
+      "steps": [
+        {
+          "id": "readme",
+          "title": "Write the README",
+          "task": "Hero GIF, learning curve, comparison table, the three checks (140 m/s fall, 333 m burn height for a 1,000 m drop, 80% success) and what is simplified.",
+          "minutes": 12,
+          "see": "Every finish-checklist line is covered."
+        },
+        {
+          "id": "fresh",
+          "title": "The friend test",
+          "task": "Clone into a new folder and follow only the README.",
+          "minutes": 10,
+          "see": "It runs. That is the Done-when."
+        }
+      ]
+    }
+  }
+}

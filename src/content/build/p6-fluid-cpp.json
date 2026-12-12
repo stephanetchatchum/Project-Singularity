@@ -1,0 +1,394 @@
+{
+  "projectId": "p6-fluid-cpp",
+  "setup": [],
+  "stages": {
+    "1": {
+      "primer": {
+        "idea": "Semi-Lagrangian advection: to update a cell, look backwards along the flow and copy what was there.",
+        "example": "Flow of 1 cell per second to the right. After 1 s, the value at cell 10 is what was at cell 9.",
+        "question": {
+          "prompt": "Which way do you look from a cell to find its new value?",
+          "options": [
+            "Along +velocity",
+            "Along −velocity",
+            "Straight up"
+          ],
+          "correct": 1,
+          "why": "Backwards: position − velocity × dt (trap: advection backwards)."
+        }
+      },
+      "steps": [
+        {
+          "id": "grid",
+          "title": "Grid and drawing",
+          "task": "NumPy arrays density, u, v of 128 × 128. Draw density with imshow and FuncAnimation.",
+          "minutes": 8,
+          "see": "A dark square."
+        },
+        {
+          "id": "advect",
+          "title": "Advection",
+          "task": "advect(field, u, v, dt): for each cell, back-trace to (x − u dt, y − v dt), clamp, bilinear-interpolate (scipy.ndimage.map_coordinates with order=1 is allowed here).",
+          "minutes": 12,
+          "see": "A blob you place moves with a constant flow."
+        },
+        {
+          "id": "project",
+          "title": "Projection",
+          "task": "Divergence with central differences; Jacobi for ∇²p = div / dt (two arrays, 40 iterations); subtract dt ∇p.",
+          "minutes": 15,
+          "see": "No error yet; Stage 2 tests it."
+        },
+        {
+          "id": "smoke",
+          "title": "Smoke and buoyancy",
+          "task": "A density source at the bottom; upward force α × density; one full step = forces, advect, project.",
+          "minutes": 10,
+          "see": "Smoke rising and swirling, a few seconds per frame. That is the Done-when."
+        }
+      ]
+    },
+    "2": {
+      "steps": [
+        {
+          "id": "paper-advect",
+          "title": "Paper: where the blob lands",
+          "task": "Hand-check 1: a blob at cell 20 in a flow of 1 cell per second. Where is it after 10 seconds?",
+          "minutes": 4,
+          "see": "Cell 30.",
+          "expect": {
+            "label": "Cell after 10 s",
+            "value": 30,
+            "tol": 0.5
+          },
+          "reveal": true
+        },
+        {
+          "id": "paper-tg",
+          "title": "Paper: Taylor-Green energy",
+          "task": "Hand-check 3: energy falls as e^(−4νt). ν = 0.01, t = 10. What fraction is left?",
+          "minutes": 4,
+          "see": "e^(−0.4) = 0.670.",
+          "expect": {
+            "label": "Energy fraction left",
+            "value": 0.67,
+            "tol": 0.0005
+          },
+          "reveal": true
+        },
+        {
+          "id": "tests",
+          "title": "Three tests",
+          "task": "pytest: blob centre at 30 (within 1 cell); max |div| after projection < 1e-4; Taylor-Green energy at t = 10 within 2% of 0.670.",
+          "minutes": 15,
+          "see": "Run first: some fail. Fix the solver until three pass. That is the Done-when.",
+          "commands": [
+            "pytest"
+          ],
+          "rungs": [
+            "Why can't the divergence reach 1e-4 with 40 Jacobi iterations?",
+            "Jacobi converges slowly; the error left is the divergence you see.",
+            "Raise the iterations for the test (or loop until the residual is below a tolerance) and print how many it took."
+          ],
+          "pytest": 4
+        }
+      ]
+    },
+    "3": {
+      "steps": [
+        {
+          "id": "compiler",
+          "title": "Install the tools",
+          "task": "MSYS2 from msys2.org, then in its UCRT64 shell: pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake. Add C:\\msys64\\ucrt64\\bin to PATH. Reopen Git Bash.",
+          "minutes": 12,
+          "see": "g++ --version and cmake --version both answer.",
+          "commands": [
+            "g++ --version",
+            "cmake --version"
+          ]
+        },
+        {
+          "id": "hello",
+          "title": "Hello, C++",
+          "task": "hello.cpp with main(), std::cout. Compile and run.",
+          "minutes": 5,
+          "see": "Hello printed.",
+          "commands": [
+            "g++ -std=c++17 -O2 hello.cpp -o hello",
+            "./hello"
+          ]
+        },
+        {
+          "id": "cmake",
+          "title": "A CMake project",
+          "task": "CMakeLists.txt with project(fluid CXX), set(CMAKE_CXX_STANDARD 17), add_executable(fluid src/main.cpp).",
+          "minutes": 8,
+          "see": "A build folder and a fluid executable.",
+          "commands": [
+            "cmake -S . -B build -G \"MinGW Makefiles\"",
+            "cmake --build build",
+            "./build/fluid"
+          ]
+        },
+        {
+          "id": "image",
+          "title": "Write a picture",
+          "task": "A std::vector<float> of nx × ny, index(i, j) = i + nx × j (trap: indexing), filled with a gradient; write a PGM file (P5 header, then bytes).",
+          "minutes": 12,
+          "see": "Open image.pgm (GIMP or IrfanView): a grey gradient. That is the Done-when."
+        }
+      ]
+    },
+    "4": {
+      "steps": [
+        {
+          "id": "test-advect",
+          "title": "Test first (C++)",
+          "task": "Add doctest (one header). TEST_CASE: after 10 s in a flow of 1 cell/s, the blob's centre of mass is at 30 ± 1. Build and run; it fails.",
+          "minutes": 8,
+          "see": "A failing test.",
+          "commands": [
+            "cmake --build build",
+            "ctest --test-dir build --output-on-failure"
+          ],
+          "red": true
+        },
+        {
+          "id": "advect",
+          "title": "Advection in C++",
+          "task": "advect(const Grid& in, Grid& out, ...) with bilinear interpolation and clamping. Two grids, never in place.",
+          "minutes": 15,
+          "see": "The test passes and the PGM sequence shows the blob moving; same place as Python. That is the Done-when.",
+          "commands": [
+            "cmake --build build",
+            "ctest --test-dir build --output-on-failure"
+          ]
+        }
+      ]
+    },
+    "5": {
+      "steps": [
+        {
+          "id": "paper-div",
+          "title": "Paper: divergence on a tiny grid",
+          "task": "Hand-check 2: on a 3 × 3 grid with dx = 1, u = −1, 0, 1 across x (left to right) and v = 0. Central difference at the middle: (u_right − u_left) ÷ 2.",
+          "minutes": 4,
+          "see": "(1 − (−1)) ÷ 2 = 1: the flow spreads out. A pressure peak in the middle pushes outward, so subtracting its gradient pulls u back to 0.",
+          "expect": {
+            "label": "Divergence at the middle",
+            "value": 1,
+            "tol": 0.005
+          },
+          "reveal": true
+        },
+        {
+          "id": "project",
+          "title": "Projection in C++",
+          "task": "divergence(), jacobi(p, b, iterations) with two arrays (trap: reading and writing the same array), subtract_gradient().",
+          "minutes": 15,
+          "see": "Max |div| after projection below 1e-4. That is the Done-when."
+        }
+      ]
+    },
+    "6": {
+      "steps": [
+        {
+          "id": "full",
+          "title": "The full step",
+          "task": "Forces, advect velocity and density, project, source, boundaries (velocity 0 at the walls).",
+          "minutes": 15,
+          "see": "PGM frames that look like the Python animation."
+        },
+        {
+          "id": "tg",
+          "title": "Taylor-Green in C++",
+          "task": "Start from the Taylor-Green vortex (periodic box 2π), run to t = 10 with ν = 0.01 (add diffusion), compare energy with 0.670.",
+          "minutes": 12,
+          "see": "Within 2%. That is the Done-when."
+        },
+        {
+          "id": "speedup",
+          "title": "Speed against Python",
+          "task": "Time 100 steps in each with the same grid (std::chrono in C++).",
+          "minutes": 6,
+          "see": "A printed speed-up."
+        }
+      ]
+    },
+    "7": {
+      "steps": [
+        {
+          "id": "cavity",
+          "title": "Set up the cavity",
+          "task": "Box 1 × 1, all walls still except the top lid at u = 1; ν = 0.01 (Re = 100). Run until the velocity stops changing.",
+          "minutes": 12,
+          "see": "A big vortex filling the box."
+        },
+        {
+          "id": "profile",
+          "title": "Compare with Ghia et al.",
+          "task": "Plot u along the vertical centre line x = 0.5.",
+          "minutes": 10,
+          "see": "Minimum near −0.21 at height near 0.45. That is the Done-when.",
+          "why": "A benchmark from a published paper proves the physics, not just the picture."
+        }
+      ]
+    },
+    "8": {
+      "steps": [
+        {
+          "id": "timer",
+          "title": "Measure first",
+          "task": "Time each part of one step (advect, project, other). Build with -O2 (trap: never time -O0).",
+          "minutes": 6,
+          "see": "Projection takes most of the time."
+        },
+        {
+          "id": "redblack",
+          "title": "Red-black Gauss-Seidel",
+          "task": "Update cells with (i + j) even, then odd, in place: each colour reads only the other colour.",
+          "minutes": 12,
+          "see": "Same divergence with fewer iterations than Jacobi."
+        },
+        {
+          "id": "omp",
+          "title": "OpenMP",
+          "task": "find_package(OpenMP) in CMake; #pragma omp parallel for on the outer loops (trap: data races). Run with OMP_NUM_THREADS=1, 2, 4, all.",
+          "minutes": 12,
+          "see": "A table of cores and speed-up. That is the Done-when.",
+          "commands": [
+            "OMP_NUM_THREADS=4 ./build/fluid"
+          ]
+        }
+      ]
+    },
+    "9": {
+      "steps": [
+        {
+          "id": "test-index",
+          "title": "Test the 3D index first",
+          "task": "index(x, y, z) = x + nx × (y + ny × z). Test that every (x, y, z) in a 4 × 3 × 2 grid gives a different number from 0 to 23.",
+          "minutes": 6,
+          "see": "Red, then green.",
+          "commands": [
+            "ctest --test-dir build --output-on-failure"
+          ]
+        },
+        {
+          "id": "3d",
+          "title": "Add the third dimension",
+          "task": "w velocity; divergence, Laplacian and advection each gain a z term; trilinear interpolation. Grid 32³.",
+          "minutes": 15,
+          "see": "Divergence after projection below 1e-4, and a blob moves correctly in a constant flow. That is the Done-when."
+        }
+      ]
+    },
+    "10": {
+      "steps": [
+        {
+          "id": "plume",
+          "title": "Hot source and buoyancy",
+          "task": "Density source near the bottom; force α × density upward.",
+          "minutes": 8,
+          "see": "Numbers changing each frame."
+        },
+        {
+          "id": "vtk",
+          "title": "Save VTK frames",
+          "task": "Write each frame as a legacy VTK structured points file (header + float values).",
+          "minutes": 10,
+          "see": "density_0000.vtk, density_0001.vtk, …"
+        },
+        {
+          "id": "paraview",
+          "title": "Open in ParaView",
+          "task": "Load the series, Volume representation.",
+          "minutes": 8,
+          "see": "A plume rising and curling. That is the Done-when."
+        }
+      ]
+    },
+    "11": {
+      "steps": [
+        {
+          "id": "mask",
+          "title": "A solid mask",
+          "task": "A bool array: true inside a sphere. Zero velocity in solid cells; the pressure solver skips them and treats them as walls.",
+          "minutes": 12,
+          "see": "Smoke wraps around the sphere."
+        },
+        {
+          "id": "fluid-div",
+          "title": "Divergence in fluid cells",
+          "task": "Max |div| over fluid cells only.",
+          "minutes": 5,
+          "see": "Still tiny. That is the Done-when."
+        }
+      ]
+    },
+    "12": {
+      "steps": [
+        {
+          "id": "paper-mem",
+          "title": "Paper: memory",
+          "task": "Hand-check 5: 64³ cells × 4 bytes × 4 fields is about 4 MB. How many MB for 256³?",
+          "minutes": 4,
+          "see": "268 MB (64 times more).",
+          "expect": {
+            "label": "MB for 256³",
+            "value": 268,
+            "tol": 1
+          },
+          "reveal": true
+        },
+        {
+          "id": "table",
+          "title": "Measure 64³ and 128³",
+          "task": "Time per step and memory (from your array sizes) with all cores.",
+          "minutes": 12,
+          "see": "A table of size, time, memory, and one sentence on why the pressure solve dominates. That is the Done-when."
+        }
+      ]
+    },
+    "13": {
+      "steps": [
+        {
+          "id": "cg",
+          "title": "Conjugate gradient or multigrid",
+          "task": "Replace Jacobi with CG (simplest) or a V-cycle multigrid. Stop at the same divergence.",
+          "minutes": 15,
+          "see": "A printed table: method, iterations, time. That is the Done-when."
+        }
+      ]
+    },
+    "14": {
+      "steps": [
+        {
+          "id": "render",
+          "title": "Render",
+          "task": "ParaView camera path and Save Animation, or export to OpenVDB and render in Blender.",
+          "minutes": 15,
+          "see": "A 15 to 30 second video around the obstacle. That is the Done-when."
+        }
+      ]
+    },
+    "15": {
+      "steps": [
+        {
+          "id": "readme",
+          "title": "Write the README",
+          "task": "Hero video, the three checks (advection, 0.670 energy decay, the cavity), speed-up and grid tables, what is simplified.",
+          "minutes": 12,
+          "see": "Every finish-checklist line is covered."
+        },
+        {
+          "id": "fresh",
+          "title": "The friend test",
+          "task": "Clone, build with CMake from the README alone, run.",
+          "minutes": 10,
+          "see": "It builds and runs. That is the Done-when."
+        }
+      ]
+    }
+  }
+}
